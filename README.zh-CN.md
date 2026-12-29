@@ -11,7 +11,8 @@
 在运行 Hermes 后端的电脑上安装 Ego Lite，用同一系统账号完成首次设置并保持浏览器运行。请只在可信的私人后端启用。能访问插件的客户端可以看到并操作已登录的网页。
 
 ```sh
-hermes plugins install Vocllum/ego-spaces/plugins/ego-spaces --enable
+hermes plugins install Vocllum/ego-spaces/plugins/ego-spaces --no-enable
+hermes plugins enable ego-spaces --no-allow-tool-override
 ```
 
 重启后端，重新打开 Hermes Desktop。点击侧栏里的 **Ego Spaces**，按 **Alt+S** 查看所有空间。

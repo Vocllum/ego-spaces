@@ -11,7 +11,8 @@ Follow an agent’s work in [Ego Lite](https://lite.ego.app/). When a page needs
 Install Ego Lite on the machine running your Hermes backend. Finish setup and leave the browser running under the same OS account as Hermes. Use a private backend. Anyone authorized to use the plugin can see and operate browser sessions, including signed-in sites.
 
 ```sh
-hermes plugins install Vocllum/ego-spaces/plugins/ego-spaces --enable
+hermes plugins install Vocllum/ego-spaces/plugins/ego-spaces --no-enable
+hermes plugins enable ego-spaces --no-allow-tool-override
 ```
 
 Restart the backend and reopen Hermes Desktop. Choose **Ego Spaces** in the sidebar. Use **Alt+S** to see the spaces in your browser.

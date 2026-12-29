@@ -11,7 +11,8 @@ Open Ego Lite inside Hermes Desktop. Watch an agent browse, take control of a ta
 Requires Hermes Agent 1.1.1 or newer, Hermes Desktop and [Ego Lite](https://lite.ego.app/). Finish browser setup first. This plugin can display and change signed-in pages. Read [Access and privacy](#access-and-privacy) before enabling it on a remote host.
 
 ```sh
-hermes plugins install Vocllum/ego-spaces/plugins/ego-spaces --enable
+hermes plugins install Vocllum/ego-spaces/plugins/ego-spaces --no-enable
+hermes plugins enable ego-spaces --no-allow-tool-override
 ```
 
 Restart the backend, reopen Desktop and click **Ego Spaces** in the sidebar. Use **Alt+S** for the overview, **Take over** to operate a task and **Return to Agent** when you are done. Closing a tab or space takes effect immediately.
@@ -22,9 +23,9 @@ The browser runs under the **same OS account on the same machine as the Hermes b
 
 | Backend | Tested with | Verified | Still to check |
 | --- | --- | --- | --- |
-| Linux | Ego Lite 0.6.6.20, Hermes Agent 1.1.1 | Discovery, listing, live JPEGs, WebSocket, control, ownership return, expiry and tray recovery in a disposable X11 session | Wayland tray recovery and native Desktop session |
+| Linux | Ego Lite 0.6.6.20, Hermes Agent 1.1.1 | 0.1.0 installed from its subdirectory. Default CLI discovery, listing, live JPEGs, authenticated WebSocket, control, handback, expiry and X11 tray recovery | Wayland tray recovery and native Desktop session |
 | Windows | Ego Lite 0.6.6.28 | Prerelease backend under a standard account. Named instance discovery, live frames, tab switch, click, handoff and resume | Default service, Desktop session and tray |
-| macOS arm64 | Ego Lite 0.6.6.28 | 0.7.0 temporary signed app, same tests as Windows with the Hermes Python runtime | Installed app, default service, Desktop session and tray |
+| macOS arm64 | Ego Lite 0.6.6.28 | Prerelease backend with a temporary signed app, same tests as Windows with the Hermes Python runtime | Installed app, default service, Desktop session and tray |
 
 Windows and macOS are experimental. The native checks used the actual FastAPI router, a disposable headless browser and local HTTP pages. Each run decoded distinct JPEGs before and after switching tabs and checked the page title after clicking and resuming control. This exercises the long-polling path. Desktop reconnects and authenticated WebSockets on Windows and macOS still need testing.
 

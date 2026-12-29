@@ -7,7 +7,8 @@
 先在 Hermes 后端所在的电脑上安装并打开 [Ego Lite](https://lite.ego.app/)。需要 Hermes Agent 1.1.1 或更高版本。插件能访问已登录的页面，请只在可信的私人后端启用。
 
 ```sh
-hermes plugins install Vocllum/ego-spaces/plugins/ego-spaces --enable
+hermes plugins install Vocllum/ego-spaces/plugins/ego-spaces --no-enable
+hermes plugins enable ego-spaces --no-allow-tool-override
 ```
 
 重启后端，重新打开 Hermes Desktop。
@@ -46,7 +47,7 @@ Ego Lite 关闭到托盘后仍可能报告网页可见，却不再发送画面�
 
 浏览器和 Hermes 后端必须在同一台机器、同一系统用户下运行。桌面客户端可以在其他机器上。先安装官方 Ego Lite，完成首次设置并保持打开。插件会查找当前版本的 `ego-browser`、系统 PATH、常用安装位置及 macOS 应用包。特殊安装可在后端设置 `EGO_SPACES_CLI` 为可执行文件的绝对路径。使用命名 Hermes 配置时，还要将 `EGO_SPACES_ALLOW_PROFILE` 设为对应配置目录的绝对路径。只在可信任的私人后端启用。能访问插件 API 的客户端可以读取和操作已登录的网页。
 
-已在 Linux 隔离环境中验证默认实例、WebSocket 串流和 X11 托盘恢复。早期测试版在 Windows 和 macOS 上用独立命名的无头浏览器，通过本机插件后端实测连续画面、接管、切换标签、点击和交还。两端默认实例、完整桌面连接和托盘恢复仍待验证。详见 [兼容性记录](README.md)。
+0.1.0 已在 Linux 隔离环境中验证子目录安装、启用、卸载、默认实例、WebSocket 串流和 X11 托盘恢复。早期测试版在 Windows 和 macOS 上用独立命名的无头浏览器，通过本机插件后端实测连续画面、接管、切换标签、点击和交还。两端默认实例、完整桌面连接和托盘恢复仍待验证。详见 [兼容性记录](README.md)。
 
 默认忽略带自定义数据目录或服务名的实例。测试独立实例时，后端的 `EGO_SPACES_SERVER` 需与浏览器的 `--ego-server-name=NAME` 中的 `NAME` 一致。Windows 请以普通用户身份启动 Hermes，Ego Lite 会拒绝管理员权限的命令行连接。
 
