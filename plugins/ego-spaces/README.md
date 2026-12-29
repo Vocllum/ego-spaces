@@ -6,6 +6,8 @@
 
 Open Ego Lite inside Hermes Desktop. Watch an agent browse, take control of a task to switch tabs or click a page, then return control to the agent. The personal workspace opens directly. Use **Alt+S** to switch spaces.
 
+![Watching an agent browse in Hermes Desktop](docs/screenshots/03-watch.png)
+
 ## Install
 
 Requires Hermes Agent 1.1.1 or newer, Hermes Desktop and [Ego Lite](https://lite.ego.app/). Finish browser setup first. This plugin can display and change signed-in pages. Read [Access and privacy](#access-and-privacy) before enabling it on a remote host.
@@ -23,11 +25,11 @@ The browser runs under the **same OS account on the same machine as the Hermes b
 
 | Backend | Tested with | Verified | Still to check |
 | --- | --- | --- | --- |
-| Linux | Ego Lite 0.6.6.20, Hermes Agent 1.1.1 | 0.1.0 installed from its subdirectory. Default CLI discovery, listing, live JPEGs, authenticated WebSocket, control, handback, expiry and X11 tray recovery | Wayland tray recovery and native Desktop session |
-| Windows | Ego Lite 0.6.6.28 | Prerelease backend under a standard account. Named instance discovery, live frames, tab switch, click, handoff and resume | Default service, Desktop session and tray |
-| macOS arm64 | Ego Lite 0.6.6.28 | Prerelease backend with a temporary signed app, same tests as Windows with the Hermes Python runtime | Installed app, default service, Desktop session and tray |
+| Linux | Ego Lite 0.6.6.20, Hermes Agent 1.1.1 | 0.1.0 installed from its subdirectory. Default CLI discovery, listing, live JPEGs, authenticated WebSocket, control, handback, expiry X11 tray recovery and a native Electron session | Wayland tray recovery |
+| Windows | Ego Lite 0.6.6.28 | 0.7.4 backend under a standard account. Named instance discovery, live frames, tab switch, click, handoff and resume | Default service, Desktop session and tray |
+| macOS arm64 | Ego Lite 0.6.6.28 | 0.1.0 with a temporary signed app. Default discovery, live frames, tab switch, click, handoff and resume | Installed app, Desktop session and tray |
 
-Windows and macOS are experimental. The native checks used the actual FastAPI router, a disposable headless browser and local HTTP pages. Each run decoded distinct JPEGs before and after switching tabs and checked the page title after clicking and resuming control. This exercises the long-polling path. Desktop reconnects and authenticated WebSockets on Windows and macOS still need testing.
+Windows and macOS are experimental. The native checks used the actual FastAPI router, a disposable headless browser and local HTTP pages. Each run decoded distinct JPEGs before and after switching tabs and checked the page title after clicking and resuming control. Both used long polling. The temporary macOS instance ran with the inner Chromium sandbox disabled inside an isolated OS sandbox. Keep browser sandboxing enabled for normal use. Desktop reconnects and authenticated WebSockets on Windows and macOS still need testing.
 
 ## Setup and discovery
 

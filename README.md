@@ -6,6 +6,8 @@
 
 Follow an agent’s work in [Ego Lite](https://lite.ego.app/). When a page needs your input, take over the same tab, finish that step and hand it back. The agent can continue with the page exactly where you left it.
 
+![Watching an agent browse in Hermes Desktop](plugins/ego-spaces/docs/screenshots/03-watch.png)
+
 ## Hermes Desktop
 
 Install Ego Lite on the machine running your Hermes backend. Finish setup and leave the browser running under the same OS account as Hermes. Use a private backend. Anyone authorized to use the plugin can see and operate browser sessions, including signed-in sites.

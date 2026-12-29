@@ -6,6 +6,8 @@
 
 在 [Ego Lite](https://lite.ego.app/) 里跟着看 Agent 浏览网页。遇到需要你操作的步骤，接管当前标签页，处理完再交还，Agent 就能从你停下的地方继续。
 
+![在 Hermes Desktop 里观看 Agent 的实时页面](plugins/ego-spaces/docs/screenshots/03-watch.png)
+
 ## Hermes Desktop
 
 在运行 Hermes 后端的电脑上安装 Ego Lite，用同一系统账号完成首次设置并保持浏览器运行。请只在可信的私人后端启用。能访问插件的客户端可以看到并操作已登录的网页。
