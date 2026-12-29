@@ -1,0 +1,8 @@
+manifest_version: 2
+name: ego-spaces
+version: "0.1.0"
+description: Browse Ego Lite spaces, watch live tabs and take over agent tasks in Hermes Desktop.
+requires_hermes: ">=1.1.1"
+tags: [desktop, browser]
+provides_tools: []
+provides_hooks: []
