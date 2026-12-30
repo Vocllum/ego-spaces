@@ -22,7 +22,7 @@
 
 [全屏总览](docs/screenshots/fullscreen.png) · [侧栏观看](docs/screenshots/view-side.png)
 
-截图来自 Linux 上的 DSH Web 0.4.0-rc.1 和独立的 Ego Lite 实例。两张旅行页面均为本地演示内容。
+截图来自 Linux 上的 DSH Web 0.4.0-rc.1 与实测运行的 Ego Lite 实例。
 
 ## 在可信的 Linux 主机上安装
 
@@ -34,9 +34,9 @@
 pkg="$PWD/dsh-ego-spaces-0.1.0.tgz"
 venv="$HOME/.local/share/dsh-ego-spaces/venv"
 python3 -m venv "$venv"
-tar -xOzf "$pkg" package/requirements.txt | "$venv/bin/python" -m pip install -r /dev/stdin
+tar -xOzf "$pkg" package/requirements.txt | "$venv/python" -m pip install -r /dev/stdin
 dsh plugin --profile web add "$pkg"
-export EGO_SPACES_PYTHON="$venv/bin/python"
+export EGO_SPACES_PYTHON="$venv/python"
 dsh web
 ```
 
