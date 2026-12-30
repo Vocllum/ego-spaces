@@ -23,7 +23,7 @@ hermes plugins install Vocllum/ego-spaces/plugins/ego-spaces --no-enable
 hermes plugins enable ego-spaces --no-allow-tool-override
 ```
 
-Restart the backend, reopen Desktop and click **Ego Spaces** in the sidebar. Use **Alt+S** for the overview, **Take over** to operate a task and **Return to Agent** when you are done. Closing a tab or space takes effect immediately.
+Restart the backend, reopen Desktop and click **Ego Spaces** in the sidebar. Use **Alt+S** for the overview, **Take over** to operate a task and **Return to Agent** when you are done. Closing the last tab in a personal space or a task you took over closes that space and returns to the overview. Use the × on the card to close a blank task left by an earlier build. Pinned spaces and protected tabs are preserved.
 
 ## Compatibility
 

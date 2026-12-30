@@ -7,8 +7,3 @@
   --blue: var(--dsw-alias-state-business-primary, #497ad8);
   --accent: var(--blue);
 }
-
-/* A short DSH sidebar scrolls instead of flattening the preview and add tiles. */
-.ego-spaces-v2 .es-overview .es-grid:has(> :nth-child(2)) .es-shot {
-  max-height: none;
-}

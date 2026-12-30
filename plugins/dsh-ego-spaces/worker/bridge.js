@@ -21,7 +21,10 @@ const brief = (s) => ({
   delegated: s.ownership === 'agentDelegatedToUser',
   pinned: !!s.pinned,
   canEnd:
-    !s.pinned && (s.ownership === 'user' || (s.createdBy === 'agent' && s.ownership === 'agent')),
+    !s.pinned &&
+    (s.ownership === 'user' ||
+      (s.createdBy === 'agent' &&
+        (s.ownership === 'agent' || (s.ownership === 'agentDelegatedToUser' && !!s.taskId)))),
   title: clean(titles(s)[0], 130),
   titles: titles(s)
     .slice(0, 8)
@@ -281,9 +284,17 @@ async function main() {
   if (request.action === 'review' || request.action === 'close') {
     if (!brief(s).canEnd) return { fault: 'protected' }
     const personal = s.ownership === 'user'
-    const task = personal ? await claimTaskSpace(s.id) : await useTaskSpace(s.id)
+    const delegated = s.ownership === 'agentDelegatedToUser'
+    const task = personal
+      ? await claimTaskSpace(s.id)
+      : delegated
+        ? await takeOverTaskSpace(s.id)
+        : await useTaskSpace(s.id)
     let closed = false
     try {
+      const owned = await current(s)
+      if (!owned || owned.pinned || owned.ownership !== 'agent' || task.spaceId !== s.id)
+        return changed
       const tabs = await task.tabs()
       if (
         !tabs.length ||
@@ -333,8 +344,12 @@ async function main() {
         ? { fault: 'retained' }
         : { ok: true }
     } finally {
-      if (personal && !closed && (await current(s))?.ownership === 'agent')
-        await task.finish({ keep: 'all' })
+      if (!closed && (personal || delegated) && task.spaceId === s.id &&
+          (await current(s))?.ownership === 'agent') {
+        if (delegated) await task.handOff()
+        else await task.finish({ keep: 'all' })
+        if ((await current(s))?.ownership !== s.ownership) return { fault: 'return_unknown' }
+      }
     }
   }
   if (s.ownership === 'agent' && s.createdBy !== 'agent') return { fault: 'private' }

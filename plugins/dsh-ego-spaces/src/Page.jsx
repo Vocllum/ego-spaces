@@ -667,11 +667,12 @@ function Viewer({ store, overview, grid, still, notify, sidebar }) {
   const canClose = (t) =>
     control &&
     !s.pinned &&
+    (tabs.length > 1 || (state.nativeClose && s.canEnd)) &&
     (state.adaptive ? t.canClose : t.tab === tab && t.closable && tabs.length > 1)
   function closeTab(t) {
     if (!t || !canClose(t) || locked) return
     setMenu(false)
-    if (tabs.length === 1 && s.personal && state.nativeClose && s.canEnd) return finishSpace(t.tab)
+    if (tabs.length === 1 && state.nativeClose && s.canEnd) return finishSpace(t.tab)
     if (t.tab === tab) B(null)
     remoteAct('closeTab', { tab: t.tab, ...(state.adaptive ? { confirmClose: true } : {}) })
   }

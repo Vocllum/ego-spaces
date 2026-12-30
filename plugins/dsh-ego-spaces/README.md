@@ -14,7 +14,7 @@ While visible, the overview checks the space list and active agent previews ever
 
 ## Sidebar and fullscreen
 
-The right sidebar keeps the conversation in view. Here the first card follows the agent’s active page. The second shows a personal page visited in this panel. The avatar under the plus sets the profile for the next space.
+The right sidebar keeps the conversation in view. Previews and the add card stay at 16:9 when displayed side by side. Here the first card follows the agent’s active page. The second shows a personal page visited in this panel. The avatar under the plus sets the profile for the next space.
 
 ![Space overview in the DSH conversation sidebar](docs/screenshots/sidebar.png)
 

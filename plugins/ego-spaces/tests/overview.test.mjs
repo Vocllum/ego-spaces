@@ -176,6 +176,30 @@ test('switcher follows the other spaces without refreshing frames or changing th
   store.overview(true)
   assert.equal(await stale, undefined)
 })
+for (const onlyTab of ['shown', 'replaced', null]) {
+  test(`last delegated tab must still be the only reviewed target (${onlyTab})`, async t => {
+    const { store, ctx, spaces } = await overview(t)
+    const task = { id: 4, key: 'waiting', profileId: 'p', delegated: true, canEnd: true }
+    spaces.push(task)
+    await store.refresh()
+    const rest = ctx.rest, closes = []
+    ctx.rest = async (path, options) => {
+      if (path === '/review') return { review: 'verified', onlyTab }
+      if (path === '/close') {
+        closes.push(options.body)
+        spaces.pop()
+        return { ok: true }
+      }
+      return rest(path, options)
+    }
+    const result = await store.act('/close', task, { onlyTab: 'shown' })
+    const match = onlyTab === 'shown'
+    assert.deepEqual(result, match ? { ok: true } : { fault: 'changed' })
+    assert.deepEqual(closes, match ? [{ id: 4, key: task.key, review: 'verified', confirmed: true }] : [])
+    assert.equal(store.get().items.some(s => s.key === task.key), !match)
+  })
+}
+
 for (const remains of [false, true]) {
   test(`close rechecks membership without an advisory or a second close (remains=${remains})`, async t => {
     const { store, ctx, spaces } = await overview(t)

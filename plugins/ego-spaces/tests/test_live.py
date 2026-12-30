@@ -108,6 +108,40 @@ class Live(unittest.TestCase):
             self.post("next", session=session, after=0).get("fault"), "expired"
         )
 
+    def test_close_delegated_last_tab(self):
+        name = "Close delegated blank"
+        created = self.client.post("/create", json={"name": name, "profileId": "Default"}).json()
+        self.assertTrue(created.get("ok"))
+        s = self.entry(name)
+        handoff = self.client.post("/control", json={
+            "id": s["id"], "key": s["key"], "action": "handoff", "confirmed": True,
+        }).json()
+        self.assertTrue(handoff.get("ok"))
+        s = self.entry(name)
+        self.assertTrue(s["delegated"])
+        self.assertTrue(s["canEnd"], "an unpinned delegated task needs a close action")
+        sid = self.start(s, "control")
+        try:
+            v = self.post("next", session=sid, after=0)
+            self.assertEqual(len(v["tabs"]), 1)
+            self.assertTrue(v["tabs"][0]["canClose"])
+            tab = v["blank"]
+            # A stale multi-tab click must never manufacture another tab.
+            reply = self.post("input", session=sid, op="closeTab", tab=tab, confirmClose=True)
+            self.assertEqual(reply.get("fault"), "changed")
+        finally:
+            self.assertTrue(self.post("stop", session=sid)["returned"])
+        ref = {"id": s["id"], "key": s["key"]}
+        review = self.client.post("/review", json=ref).json()
+        self.assertEqual(review.get("onlyTab"), tab)
+        self.assertEqual(self.entry(name), s)
+        wrong = self.client.post("/close", json={**ref, "review": "0" * 24, "confirmed": True}).json()
+        self.assertEqual(wrong.get("fault"), "changed")
+        self.assertEqual(self.entry(name), s)
+        result = self.client.post("/close", json={**ref, "review": review["review"], "confirmed": True}).json()
+        self.assertTrue(result.get("ok"), result.get("fault"))
+        self.assertNotIn(s["id"], [row["id"] for row in self.client.get("/spaces").json()["spaces"]])
+
     def test_blank_control(self):
         name = "新建空白测试"
         r = self.client.post(
@@ -431,14 +465,13 @@ class Live(unittest.TestCase):
             self.assertTrue(send("closeTab", new, confirmClose=True)["ok"])
             m = wait(lambda m: len(m.get("tabs", [])) == 1 and m.get("image"))
             self.assertEqual(m["tab"], tab)
-            self.assertTrue(send("closeTab", tab, confirmClose=True)["ok"])
-            m = wait(lambda m: m.get("blank"))
-            self.assertEqual(len(m["tabs"]), 1)
+            self.assertEqual(send("closeTab", tab, confirmClose=True).get("fault"), "changed")
         finally:
             self.post("stop", session=session)
         payload = {"id": s["id"], "key": s["key"]}
         review = self.client.post("/review", json=payload).json()
         self.assertEqual(review["count"], 1)
+        self.assertEqual(review["onlyTab"], tab)
         self.assertTrue(
             self.client.post(
                 "/close", json=dict(payload, review=review["review"], confirmed=True)

@@ -16,7 +16,7 @@
 
 ![DSH 会话右侧的空间总览](docs/screenshots/sidebar.png)
 
-点击 Agent 卡片开始观看，用 DSH 右上角的全屏按钮展开页面。退出全屏后回到原会话。只有点击「接管」才会取得任务控制权。
+空间预览与加号卡片并排时保持 16:9。点击 Agent 卡片开始观看，用 DSH 右上角的全屏按钮展开页面。退出全屏后回到原会话。只有点击「接管」才会取得任务控制权。
 
 ![DSH 全屏观看 Ego Lite 任务](docs/screenshots/view-full.png)
 

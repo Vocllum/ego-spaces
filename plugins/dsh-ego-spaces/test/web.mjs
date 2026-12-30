@@ -148,9 +148,9 @@ try {
         overflowX: view.scrollWidth - view.clientWidth, overflowY: view.scrollHeight - view.clientHeight }
     }, [width, height])
     assert.equal(overflowX, 0, `horizontal overflow at ${width}×${height}`)
-    if (columns === 1 && spaces.length) {
+    if (spaces.length) {
       assert.ok(boxes.every(b => Math.abs(b.height - b.width * 9 / 16) < 0.5),
-        `single-column previews at ${width}×${height} must stay 16:9, got ${boxes[0].width}×${boxes[0].height}`)
+        `previews at ${width}×${height} must stay 16:9, got ${boxes[0].width}×${boxes[0].height}`)
     }
     if (!spaces.length || (spaces.length <= 2 && height === 1393 && width < 932)) {
       assert.equal(overflowY, 0, `profile picker should fit at ${width}×${height}`)
@@ -172,6 +172,9 @@ try {
     assert.ok(row[0].left <= width * 0.075 && row.at(-1).right <= width * 0.075, `gutters at ${width}`)
     return row[0]
   }
+  await resizeSet(1)
+  await layout(1035, 2, 433, 1325)
+  await resizeSet(2)
   await layout(691, 1, 655, 826)
   for (const size of [[359, 1, 320], [360, 1, 320], [428, 1, 380], [689, 1, 620, 1395],
     [699, 1, 620], [700, 1, 640], [858, 2, 355], [932, 2, 368], [1020, 2, 400],
@@ -186,10 +189,9 @@ try {
   await layout(340, 1, 300)
   await layout(680, 1, 620, 950)
   assert.equal(await panel.locator('.es-add-label').count(), 0)
-  const portrait = await layout(858, 2, 365, 1393)
-  assert.ok(portrait.height >= 270)
+  await layout(858, 2, 365, 1393)
   const wide = await layout(2279, 3, 670, 1393)
-  assert.ok(Math.abs(wide.width - 688) < 2 && Math.abs(wide.height - 420) < 2)
+  assert.ok(Math.abs(wide.width - 688) < 2)
   async function resizeSet(count) {
     spaces = Array.from({ length: count }, (_, i) => {
       const { id, name } = profiles[i % profiles.length]
@@ -257,8 +259,10 @@ try {
   assert.ok(await panel.locator('.es-overview').evaluate(el => el.scrollHeight > el.clientHeight))
   await picker.scrollIntoViewIfNeeded()
   assert.ok(await picker.evaluate(el => el.getBoundingClientRect().bottom <= el.closest('.es-overview').getBoundingClientRect().bottom + 1))
-  const native = await layout(1778, 2, 805, 1050)
-  assert.ok(Math.abs(native.height - 475) < 1)
+  await layout(1778, 2, 805, 1050)
+  await layout(1035, 2, 433, 1325)
+  await layout(1035, 2, 433, 740)
+  await layout(1035, 2, 433, 1325)
   await layout(1792, 2, 812, 1081)
   await layout(928, 2, 380, 1048)
   await layout(725, 1, 670, 1393)

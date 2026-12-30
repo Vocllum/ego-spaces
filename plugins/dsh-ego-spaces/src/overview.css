@@ -15,13 +15,12 @@
     --top: var(--inset);
     --header: 36px;
     --row-gap: 12px;
-    --ratio: 16 / 9;
     grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
     max-width: none;
     gap: var(--row-gap) clamp(18px, 4cqw, 48px);
     padding: var(--top) var(--inset) var(--inset);
   }
-  .es-shot { aspect-ratio: var(--ratio); min-height: 0; border-radius: 9px; }
+  .es-shot { aspect-ratio: 16 / 9; min-height: 0; border-radius: 9px; }
   .es-grid > :only-child .es-shot {
     max-height: max(64px, 100cqh - var(--header) - var(--top) - var(--inset) - 35px);
   }
@@ -29,7 +28,6 @@
     .es-grid {
       --inset: clamp(24px, 10cqw - 60px, 60px);
       --row-gap: clamp(24px, 4cqw, 48px);
-      --ratio: clamp(1.35, tan(atan2(100cqw, 100cqh)), 2.2);
     }
     .es-grid:has(> :nth-child(2)) { --columns: 2; }
   }
@@ -41,7 +39,6 @@
       --inset: 60px;
       --top: 25px;
       --row-gap: 48px;
-      --ratio: tan(atan2(100cqw, 100cqh));
       column-gap: 48px;
     }
   }
@@ -54,30 +51,25 @@
   /* A portrait sidebar gets one track whenever the full set fits. */
   @container (700px <= width < 928px) {
     @container (height >= calc(150px + 2 * (100cqw - 24px) * 9 / 16)) {
-      .es-grid:has(> :nth-child(2):last-child) { --columns: 1; --ratio: 16 / 9; --row-gap: 12px; --inset: 12px; }
+      .es-grid:has(> :nth-child(2):last-child) { --columns: 1; --row-gap: 12px; --inset: 12px; }
     }
     @container (height >= calc(190px + 3 * (100cqw - 24px) * 9 / 16)) {
-      .es-grid:has(> :nth-child(3):last-child) { --columns: 1; --ratio: 16 / 9; --row-gap: 12px; --inset: 12px; }
+      .es-grid:has(> :nth-child(3):last-child) { --columns: 1; --row-gap: 12px; --inset: 12px; }
     }
   }
   @container (width < 700px) or ((700px <= width < 820px) and (max-aspect-ratio: 4 / 5)) {
     .es-grid:has(> :nth-child(2)) {
       --columns: 1;
       --inset: 12px;
-      --ratio: 16 / 9;
       --row-gap: 12px;
-      --rows: 2;
       .es-card { gap: 4px; }
       .es-name { height: 28px; padding-inline: 0; }
       .es-picker { margin-top: 4px; }
       /* The add tile always has the same bounds as a preview. Scroll when needed. */
       .es-shot {
         border-radius: 8px;
-        max-height: max((100cqw - 24px) * 0.35, (100cqh - 48px) / var(--rows) - 44px);
       }
     }
-    .es-grid:has(> :nth-child(3)) { --rows: 3; }
-    .es-grid:has(> :nth-child(4)) { --rows: 4; }
   }
   .es-card { gap: 7px; }
   .es-card[aria-pressed='true'] .es-shot img { object-fit: cover; object-position: top center; }

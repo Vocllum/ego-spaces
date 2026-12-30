@@ -204,13 +204,8 @@ async function stream() {
       const all = await task.tabs(),
         closing = all.find((t) => selectable(t) && token(t) === input.tab)
       if (!closing || key((await current(owned)) || {}) !== key(owned)) return changed
-      // Preserve the space when the last regular tab is closed.
-      if (all.length === 1) {
-        const blank = await task.newPage()
-        const replacement = (await task.tabs()).find((t) => t.label === blank.label && emptyTab(t))
-        if (!replacement) return changed
-        created.add(replacement.targetId)
-      }
+      // Only the reviewed space-close operation may remove a final tab.
+      if (all.length < 2) return changed
       const check = await task.tabs()
       const exact = check.find((t) => token(t) === input.tab)
       if (check.length < 2 || !exact) return changed
