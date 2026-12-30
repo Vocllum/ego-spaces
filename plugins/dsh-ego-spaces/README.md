@@ -24,7 +24,7 @@ Open an agent card to watch it, then use the fullscreen button in the DSH tab ba
 
 [Fullscreen overview](docs/screenshots/fullscreen.png) · [Sidebar viewer](docs/screenshots/view-side.png)
 
-Captured in DSH Web 0.4.0-rc.1 on Linux with a disposable Ego Lite instance and two local travel demo pages.
+Captured in DSH Web 0.4.0-rc.1 on Linux with a live Ego Lite instance.
 
 ## Install on a trusted Linux host
 
@@ -36,9 +36,9 @@ From the directory containing the tarball, run the following commands with DSH s
 pkg="$PWD/dsh-ego-spaces-0.1.0.tgz"
 venv="$HOME/.local/share/dsh-ego-spaces/venv"
 python3 -m venv "$venv"
-tar -xOzf "$pkg" package/requirements.txt | "$venv/bin/python" -m pip install -r /dev/stdin
+tar -xOzf "$pkg" package/requirements.txt | "$venv/python" -m pip install -r /dev/stdin
 dsh plugin --profile web add "$pkg"
-export EGO_SPACES_PYTHON="$venv/bin/python"
+export EGO_SPACES_PYTHON="$venv/python"
 dsh web
 ```
 
