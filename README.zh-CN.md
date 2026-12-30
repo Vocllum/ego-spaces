@@ -19,10 +19,18 @@ hermes plugins enable ego-spaces --no-allow-tool-override
 
 重启后端，重新打开 Hermes Desktop。点击侧栏里的 **Ego Spaces**，按 **Alt+S** 查看所有空间。
 
-[安装、操作与隐私说明](plugins/ego-spaces/README.zh-CN.md) · [English guide](plugins/ego-spaces/README.md)
+[安装、操作与隐私说明](plugins/ego-spaces/README.zh-CN.md) · [English guide](plugins/ego-spaces/README.md) · [下载 Hermes 0.1.0](https://github.com/Vocllum/ego-spaces/releases/download/v0.1.0/ego-spaces-hermes-0.1.0.zip)
+
+## DeepSeek Harness
+
+在 Linux 上的 DSH Web 会话中，从右侧栏打开 **Ego Spaces**。可以边聊天边看 Agent 浏览网页，也可以切到全屏接管。使用 DSH 后端所在机器上的 Ego Lite，安装前请先阅读访问范围说明。
+
+[下载 DSH 0.1.0](https://github.com/Vocllum/ego-spaces/releases/download/v0.1.0/dsh-ego-spaces-0.1.0.tgz) · [安装与隐私说明](plugins/dsh-ego-spaces/README.zh.md)
+
+![DSH 右侧栏中的空间总览](plugins/dsh-ego-spaces/docs/screenshots/sidebar.png)
 
 ## 开发
 
-[Hermes 插件目录](plugins/ego-spaces/) 包含浏览器桥接代码、界面源码、测试和编译好的桌面入口。请在该目录中运行构建和测试。
+`plugins/` 下的两个目录都包含各自的源码、测试和编译好的界面，可单独构建。要同时构建两个插件，请下载[包含共享核心和打包脚本的源码包](https://github.com/Vocllum/ego-spaces/releases/download/v0.1.0/Ego-Spaces-source-0.1.0.zip)。
 
 [Apache 2.0 许可证](LICENSE) · [商标说明](NOTICE)

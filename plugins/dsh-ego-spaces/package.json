@@ -1,0 +1,65 @@
+{
+  "name": "dsh-ego-spaces",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Open Ego Lite spaces in the DeepSeek Harness sidebar. Watch a task, take control and return it to the agent.",
+  "license": "Apache-2.0",
+  "author": "Vocllum",
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "ego-lite"
+  ],
+  "icon": "./icon.svg",
+  "type": "module",
+  "engines": {
+    "node": "^24.22.3 || >=26.13.1",
+    "dsh": ">=0.3.0-rc.5 <0.4.0-0 || >=0.4.0-rc.1 <0.5.0-0"
+  },
+  "exports": {
+    ".": "./index.mjs",
+    "./client": "./client.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.mjs",
+    "client.mjs",
+    "icon.svg",
+    "cordis.patch.yml",
+    "worker/*.py",
+    "worker/*.js",
+    "requirements.txt",
+    "NOTICE",
+    "README.zh.md",
+    "src",
+    "build.sh",
+    "test",
+    "SHARING.md",
+    "docs/hero.png",
+    "docs/screenshots/*.png"
+  ],
+  "dsh": {
+    "engines": {
+      "dsh": ">=0.3.0-rc.5 <0.4.0-0 || >=0.4.0-rc.1 <0.5.0-0"
+    },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-sidebar-right"
+      ]
+    }
+  },
+  "scripts": {
+    "build": "sh build.sh",
+    "test": "node --test test/*.test.mjs && \"${EGO_SPACES_PYTHON:-python3}\" -B -m unittest discover -s test",
+    "test:web": "node test/web.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.66.1"
+  }
+}

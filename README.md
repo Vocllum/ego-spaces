@@ -19,10 +19,18 @@ hermes plugins enable ego-spaces --no-allow-tool-override
 
 Restart the backend and reopen Hermes Desktop. Choose **Ego Spaces** in the sidebar. Use **Alt+S** to see the spaces in your browser.
 
-[Setup, controls and privacy](plugins/ego-spaces/README.md) · [中文使用说明](plugins/ego-spaces/README.zh-CN.md)
+[Setup, controls and privacy](plugins/ego-spaces/README.md) · [中文使用说明](plugins/ego-spaces/README.zh-CN.md) · [Download Hermes 0.1.0](https://github.com/Vocllum/ego-spaces/releases/download/v0.1.0/ego-spaces-hermes-0.1.0.zip)
+
+## DeepSeek Harness
+
+Open **Ego Spaces** from the right sidebar in DSH Web on Linux. Keep the chat visible while following a task or switch to fullscreen to take over. Use Ego Lite on the DSH backend host and review the access requirements before installing.
+
+[Download DSH 0.1.0](https://github.com/Vocllum/ego-spaces/releases/download/v0.1.0/dsh-ego-spaces-0.1.0.tgz) · [Installation and privacy](plugins/dsh-ego-spaces/README.md)
+
+![Space overview in the DSH sidebar](plugins/dsh-ego-spaces/docs/screenshots/sidebar.png)
 
 ## Development
 
-The [Hermes plugin](plugins/ego-spaces/) is self-contained. Its published directory includes the browser bridge, source, tests and compiled Desktop entry. Run the build and tests from that directory.
+Each directory under `plugins/` includes source, tests and a compiled client. Rebuild either plugin on its own or download the [source workspace with the shared core and packaging scripts](https://github.com/Vocllum/ego-spaces/releases/download/v0.1.0/Ego-Spaces-source-0.1.0.zip) to build both together.
 
 [Apache 2.0](LICENSE) · [Trademark notice](NOTICE)

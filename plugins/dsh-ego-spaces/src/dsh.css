@@ -1,0 +1,14 @@
+.ego-spaces-v2 {
+  width: 100%;
+  --ink: var(--dsw-alias-label-primary, CanvasText);
+  --background: var(--dsw-alias-bg-base, Canvas);
+  --card: var(--dsw-alias-bg-layer-1, var(--background));
+  --sub: var(--dsw-alias-label-secondary, GrayText);
+  --blue: var(--dsw-alias-state-business-primary, #497ad8);
+  --accent: var(--blue);
+}
+
+/* A short DSH sidebar scrolls instead of flattening the preview and add tiles. */
+.ego-spaces-v2 .es-overview .es-grid:has(> :nth-child(2)) .es-shot {
+  max-height: none;
+}

@@ -1,0 +1,9 @@
+DSH Ego Spaces
+Copyright 2026 Vocllum
+
+Adapted from Vocllum's Ego Spaces for Hermes. This version uses a DSH sidebar,
+authenticated DSH routes, long polling and a standalone Python worker on Linux.
+
+This independent project is not affiliated with or endorsed by DeepSeek,
+Ego Lite, Citro Labs or Nous Research. Product names and trademarks belong
+to their respective owners. The Apache License does not grant trademark rights.
