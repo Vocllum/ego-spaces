@@ -166,9 +166,6 @@
   .es-btn:active:enabled {
     transform: scale(0.95);
   }
-  .spinning svg {
-    animation: es-spin 0.9s linear infinite;
-  }
   .es-tools {
     justify-content: space-between;
     padding: 0 16px 8px;
@@ -705,16 +702,21 @@
     z-index: 3;
     padding: 8px 18px;
   }
-  .es-overview h2 {
-    font-size: 17px;
+  .es-overview .es-total {
+    grid-column: 2;
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 22px;
     font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: normal;
     color: var(--sub);
-    margin: 0;
+    white-space: nowrap;
   }
-  .es-overview header > div {
+  .es-overview .es-overview-actions {
+    grid-column: 3;
     display: flex;
     align-items: center;
-    gap: 10px;
     justify-self: end;
   }
   .es-overview .es-profile {
@@ -928,6 +930,26 @@
     font-weight: 550;
     font-size: 16px;
   }
+  .es-activity {
+    position: absolute;
+    inset: -3px;
+    border-radius: inherit;
+    padding: 3px;
+    pointer-events: none;
+    overflow: hidden;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+  .es-activity::before {
+    content: '';
+    position: absolute;
+    inset: -50%;
+    background: conic-gradient(transparent 15%, rgb(255 255 255 / 15%) 92%, transparent);
+    animation: es-space-orbit 2s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .es-activity::before { animation: none; }
+  }
   .es-spaces:hover {
     background: var(--hover);
   }
@@ -1130,11 +1152,6 @@
     }
   }
 }
-@keyframes es-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
 .ego-spaces-v2 {
   .es-view footer .es-actions {
     flex-wrap: nowrap;
@@ -1176,7 +1193,6 @@
   .es-overview {
     position: absolute;
     inset: 0;
-    animation: es-grid-enter 200ms ease-out both;
   }
   .es-view {
     position: absolute;
@@ -1312,11 +1328,4 @@
     }
   }
 }
-@keyframes es-grid-enter {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
+@keyframes es-space-orbit { to { transform: rotate(1turn); } }

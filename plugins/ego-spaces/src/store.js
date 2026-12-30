@@ -5,6 +5,7 @@ const setupFaults = new Set([
   'offline',
   'missing_cli',
   'profile_disabled',
+  'worker',
   'incompatible',
   'elevated',
   'unsupported',
@@ -12,11 +13,13 @@ const setupFaults = new Set([
 const ref = (s) => ({ id: s.id, key: s.key })
 const itemsFor = (items, filter) => items.filter((s) => !filter || s.profileId === filter)
 export const visible = (state) => itemsFor(state.items, state.filter)
+export const previewFor = (state, s) => s.agent ? state.frames[s.key] : state.previews[s.key]
 const sort = (s) => (s.agent ? 0 : s.delegated ? 1 : 2)
 const empty = () => ({
   items: [],
   profiles: [],
   frames: {},
+  previews: {},
   selected: null,
   filter: '',
   error: '',
@@ -26,6 +29,7 @@ const empty = () => ({
   streaming: false,
   sending: false,
   notice: '',
+  unclosed: null,
 })
 export function createStore(ctx, valid) {
   let state = empty(),
@@ -35,7 +39,10 @@ export function createStore(ctx, valid) {
     epoch = 0,
     queue = [],
     running = 0,
+    lastSync = -Infinity,
+    closeTimer,
     refreshTimer
+  const lifetime = new AbortController()
   const jobs = new Map(),
     listeners = new Set()
   const active = () => live && valid()
@@ -159,15 +166,16 @@ export function createStore(ctx, valid) {
     if (selected && !state.streaming) frame(selected, true, undefined, true)
     for (const s of items) if (s !== selected || overview) frame(s, false, undefined, force)
   }
-  async function refresh(retry = true, force = false) {
+  async function refresh(force = false, attempt = 0) {
+    clearTimeout(refreshTimer)
     if (!active()) return
     if (state.loading || state.sending) {
       queued = true
       return
     }
-    clearTimeout(refreshTimer)
     const start = epoch,
       requested = performance.now()
+    lastSync = requested
     set({ loading: true })
     try {
       let r
@@ -177,35 +185,44 @@ export function createStore(ctx, valid) {
         r = { fault: 'api' }
       }
       if (!active() || start !== epoch) return
-      if (r?.fault === 'busy' && state.ready && !state.error) {
-        if (retry) refreshTimer = setTimeout(() => refresh(false, force), 400)
-        else {
-          const frames = {}
-          for (const [key, frame] of Object.entries(state.frames))
-            frames[key] = { ...frame, stale: true }
-          set({ frames, notice: 'busy' })
-        }
-        return
-      }
       if (!Array.isArray(r?.spaces)) {
+        const fault = faultKey(r?.fault, 'api')
+        const delay = [400, 900, 1800, 3600][attempt]
+        if ((fault === 'busy' || fault === 'api' || fault === 'changed') && delay) {
+          refreshTimer = setTimeout(() => refresh(force, attempt + 1), delay)
+          return
+        }
         cancel()
-        if (setupFaults.has(r?.fault)) set({ ...empty(), ready: true, error: r.fault })
+        if (setupFaults.has(fault)) set({ ...empty(), ready: true, error: fault })
         else {
-          set({ frames: {}, error: faultKey(r?.fault, 'api') })
-          if (retry) refreshTimer = setTimeout(() => refresh(false), 900)
+          suspend()
+          set({ ready: true, frames: {}, previews: {}, error: fault })
         }
         return
       }
       const items = r.spaces.sort((a, b) => sort(a) - sort(b)),
-        frames = {}
+        frames = {},
+        previews = {}
+      let selected = null
       for (const s of items) {
         const prev = state.items.find((x) => x.key === s.key)
-        if (!prev || prev.agent !== s.agent) {
+        if (
+          !prev || prev.agent !== s.agent || prev.delegated !== s.delegated ||
+          prev.profileId !== s.profileId || prev.id !== s.id
+        ) {
           jobs.delete(s.key)
           continue
         }
+        if (s.key === state.selected) selected = s.key
+        const preview = state.previews[s.key]
+        if (
+          preview && !s.agent && (s.personal || s.delegated) &&
+          preview.profileId === s.profileId && preview.delegated === s.delegated &&
+          (preview.listTitle === s.title || preview.liveTitle === s.title)
+        ) previews[s.key] = preview
         const f = state.frames[s.key]
-        if (f && (s.agent || ((s.personal || s.delegated) && f.returned))) frames[s.key] = f
+        if (s.agent && prev.title !== s.title) jobs.delete(s.key)
+        else if (f && (s.agent || ((s.personal || s.delegated) && f.returned))) frames[s.key] = f
       }
       for (const key of jobs.keys())
         if (!items.some((s) => s.key === key && s.agent)) jobs.delete(key)
@@ -214,19 +231,13 @@ export function createStore(ctx, valid) {
         if (s.profileId && !profiles.some((p) => p.id === s.profileId))
           profiles.push({ id: s.profileId, name: s.profile, missing: true })
       const filter = profiles.some((p) => p.id === state.filter) ? state.filter : ''
-      const selected = items.some((s) => s.key === state.selected) ? state.selected : null
       set({
         items,
         frames,
+        previews,
         profiles,
         selected,
         filter,
-        notice:
-          state.selected && !selected && overview
-            ? 'changed'
-            : state.notice === 'busy'
-              ? ''
-              : state.notice,
         ready: true,
         error: '',
         listing: Math.round(performance.now() - requested),
@@ -236,18 +247,24 @@ export function createStore(ctx, valid) {
         streaming: r.version >= 4,
       })
       draw(force)
+      return items
     } finally {
       if (active()) {
         set({ loading: false })
         if (queued && !state.sending) {
           queued = false
-          refresh()
+          refresh(overview)
         }
       }
     }
   }
   function clearPrivate() {
     return Object.fromEntries(Object.entries(state.frames).filter(([, f]) => !f.returned))
+  }
+  function suspend() {
+    const selected = state.items.some((s) => s.key === state.selected && s.agent) ? state.selected : null
+    if (selected !== state.selected || Object.keys(state.previews).length)
+      set({ selected, previews: {} })
   }
   function select(s) {
     if (state.sending || state.error || !state.items.some((x) => x.key === s.key)) return
@@ -270,11 +287,14 @@ export function createStore(ctx, valid) {
     cancel()
     const frames = clearPrivate()
     if (s) delete frames[s.key]
-    set({ sending: true, loading: false, notice: '', frames })
+    const previews = { ...state.previews }
+    if (s) delete previews[s.key]
+    clearTimeout(closeTimer)
+    set({ sending: true, loading: false, notice: '', unclosed: null, frames, previews })
     let r
     try {
+      await waitForRelease()
       if (path === '/close') {
-        await waitForRelease()
         const check = await call('/review', ref(s))
         r =
           params.onlyTab && check?.review && params.onlyTab !== check.onlyTab
@@ -308,9 +328,19 @@ export function createStore(ctx, valid) {
       if (!state.streaming) frame(target, true)
       return r
     }
-    set({ sending: false, notice: r?.fault ? faultKey(r.fault) : '' })
+    // A space can still appear in the first listing after the last tab closes.
+    // Recheck membership once. Never repeat the close or infer which tabs remain.
+    const verifyClose = path === '/close' && r?.fault === 'retained'
+    if (verifyClose) await new Promise(resolve => setTimeout(resolve, 300))
+    if (!active()) return { fault: 'changed' }
+    set({ sending: false, notice: r?.fault && !verifyClose ? faultKey(r.fault) : '' })
     queued = false
-    await refresh()
+    const listed = await refresh()
+    if (verifyClose && listed && active()) {
+      if (!listed.some(row => row.id === s.id && row.key === s.key)) return r
+      set({ unclosed: s.key })
+      closeTimer = setTimeout(() => set({ unclosed: null }), 4000)
+    }
     if (!active()) return { fault: 'changed' }
     if (r?.ok && (path === '/create' || path === '/control')) {
       const target = state.items.find((x) => x.id === (r.id ?? s?.id))
@@ -331,7 +361,25 @@ export function createStore(ctx, valid) {
       return () => listeners.delete(f)
     },
     refresh,
-    reload: () => refresh(true, true),
+    reload: () => refresh(true),
+    sync: () => refresh(overview),
+    // The switcher needs counts during a live session, never a new selection or a frame.
+    async readSpaceStatus() {
+      if (!active() || overview || !state.selected || state.loading || state.sending) return
+      const { items, filter, selected } = state
+      const start = epoch
+      let reply
+      try { reply = await call('/spaces') } catch { return }
+      if (!active() || start !== epoch || overview || state.sending || state.items !== items ||
+          state.selected !== selected || state.filter !== filter || !Array.isArray(reply?.spaces)) return
+      return itemsFor(reply.spaces, filter).map(({ agent, delegated }) => ({ agent, delegated }))
+    },
+    revisit() {
+      if (overview && !state.loading && !state.sending && !jobs.size &&
+          (!state.error || ['offline', 'api', 'busy'].includes(state.error)) &&
+          performance.now() - lastSync > 2000)
+        refresh(true)
+    },
     overview(value) {
       overview = value
       if (value) draw()
@@ -341,12 +389,17 @@ export function createStore(ctx, valid) {
       }
     },
     select,
+    restore(key) {
+      const watched = visible(state).find((s) => s.agent && s.key === key)
+      if (watched) select(watched)
+    },
+    suspend,
     act,
     frame,
     filter: (id) => {
       if (!state.sending) {
         cancel()
-        set({ filter: id, frames: {}, loading: false, notice: '' })
+        set({ filter: id, frames: {}, previews: {}, loading: false, notice: '' })
         draw()
       }
     },
@@ -360,17 +413,40 @@ export function createStore(ctx, valid) {
         fail,
         state.listing,
         state.adaptive ? viewport : undefined,
+        lifetime.signal,
       ),
+    // Visited thumbnails are display-only and never trigger a capture.
+    rememberPreview(key, image, title, count) {
+      const s = state.items.find(item => item.key === key)
+      if (!s || key !== state.selected || s.agent || !(s.personal || s.delegated) || state.error) return
+      const previews = { ...state.previews }
+      delete previews[key]
+      if (image) {
+        const keys = Object.keys(previews)
+        if (keys.length >= 16) delete previews[keys[0]]
+        // A responsive page may revert to its native title as control ends.
+        previews[key] = {
+          image, count, listTitle: s.title, liveTitle: title?.slice(0, 130),
+          profileId: s.profileId, delegated: s.delegated,
+        }
+      }
+      set({ previews })
+    },
+    clearPreviews() {
+      if (Object.keys(state.previews).length) set({ previews: {} })
+    },
     thumbnail(s, frame) {
       if (s.agent && state.selected === s.key && frame.image)
         set({ frames: { ...state.frames, [s.key]: { ...frame, big: true } } })
     },
     forget: () => {
-      if (!state.sending) set({ frames: clearPrivate(), notice: '' })
+      if (!state.sending) set({ frames: clearPrivate(), previews: {}, notice: '' })
     },
-    clear: () => set({ selected: null, frames: clearPrivate(), notice: '' }),
+    clear: () => set({ selected: null, frames: clearPrivate(), previews: {}, notice: '' }),
     dispose() {
       live = false
+      clearTimeout(closeTimer)
+      lifetime.abort()
       cancel()
       listeners.clear()
       state = empty()

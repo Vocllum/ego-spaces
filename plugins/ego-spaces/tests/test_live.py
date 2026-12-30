@@ -256,7 +256,7 @@ class Live(unittest.TestCase):
         self.assertTrue(self.post("next", session=session, after=0).get("seq"))
         time.sleep(api.LEASE + 1)
         self.assertEqual(self.post("keep", session=session).get("fault"), "expired")
-        self.assertIsNone(api._live)
+        self.assertFalse(api._live)
         self.assertTrue(self.entry("直播测试")["personal"])
 
     def test_personal_new_tab_round_trip(self):

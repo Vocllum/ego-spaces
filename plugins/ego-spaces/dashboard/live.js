@@ -3,7 +3,7 @@
 async function stream() {
   const { connect } = await import('node:net')
   const { createInterface } = await import('node:readline')
-  const socket = connect({ host: '127.0.0.1', port: request.port })
+  const socket = connect(request.socketPath ? { path: request.socketPath } : { host: '127.0.0.1', port: request.port })
   const lines = createInterface({ input: socket })
   const verified = await new Promise((resolve) => {
     const timeout = setTimeout(() => resolve(false), 2500)

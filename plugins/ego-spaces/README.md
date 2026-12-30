@@ -4,9 +4,15 @@
 
 [简体中文](README.zh-CN.md)
 
-Open Ego Lite inside Hermes Desktop. Watch an agent browse, take control of a task to switch tabs or click a page, then return control to the agent. The personal workspace opens directly. Use **Alt+S** to switch spaces.
+Open Ego Lite inside Hermes Desktop. Select a personal space to use it, or watch an agent browse and take control when needed. Press **Alt+S** to switch spaces. Reopening a personal space requires an explicit selection. The profile picker on the new space card applies only to new spaces. Local Linux profiles can show a small avatar.
+
+Each backend allows up to four distinct live spaces, with one stream per space. A busy start retries briefly without evicting an existing viewer. Inputs are never replayed. Previews of visited personal spaces stay in panel memory and are cleared when hidden.
 
 ![Watching an agent browse in Hermes Desktop](docs/screenshots/03-watch.png)
+
+The space switcher shows a rotating arc while an agent controls a space. With reduced motion enabled, the arc stays still.
+
+While visible, the overview checks the space list and active agent previews every 15 seconds and on return. Personal spaces show a thumbnail from this panel or a placeholder until visited. Open pages stream live. Reload beside the address bar reloads the website.
 
 ## Install
 

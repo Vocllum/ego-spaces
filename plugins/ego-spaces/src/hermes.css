@@ -1,0 +1,13 @@
+/* Hermes already provides a title bar and an outer frame. */
+@container (min-width: 928px) {
+  .ego-spaces-v2 .es-overview header {
+    height: 44px;
+    min-height: 44px;
+  }
+  .ego-spaces-v2 .es-grid {
+    --header: 44px;
+    --inset: 24px;
+    --top: 8px;
+    gap: 24px;
+  }
+}

@@ -1,4 +1,4 @@
-"""Ego Spaces · local, on-demand requests through the Hermes plugin API."""
+"""Ego Spaces · local, on-demand requests through the host adapter."""
 
 import asyncio
 import base64
@@ -8,10 +8,14 @@ import os
 import re
 import secrets
 import shutil
+import stat
 import subprocess
 import sys
 import time
 from collections import deque
+from contextlib import asynccontextmanager
+from functools import lru_cache
+from io import BytesIO
 from pathlib import Path
 from threading import BoundedSemaphore, Lock
 from typing import Literal
@@ -20,6 +24,33 @@ import psutil
 from fastapi import APIRouter, Response, WebSocket, WebSocketDisconnect
 from hermes_constants import get_default_hermes_root, get_hermes_home
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator
+
+
+def host_fault():
+    profile = Path(get_hermes_home()).resolve()
+    allowed = os.environ.get("EGO_SPACES_ALLOW_PROFILE", "")
+    if profile != get_default_hermes_root(home=profile).resolve() and (
+        not Path(allowed).is_absolute() or profile != Path(allowed).resolve()
+    ):
+        return "profile_disabled"
+    if sys.platform not in ("linux", "win32", "darwin"):
+        return "unsupported"
+    return None
+
+
+@asynccontextmanager
+async def worker_listener(accept):
+    server = await asyncio.start_server(accept, "127.0.0.1", 0, limit=4000000)
+    try:
+        yield {"port": server.sockets[0].getsockname()[1]}
+    finally:
+        # Waiting for the active client here would deadlock the stream.
+        server.close()
+
+
+def client_channel(cast):
+    return {"channel": cast.channel}
+
 
 router = APIRouter()
 BRIDGE = Path(__file__).with_name("bridge.js").read_text(encoding="utf-8")
@@ -195,14 +226,8 @@ def running_browser(home, platform, env):
 
 
 def discover():
-    profile = Path(get_hermes_home()).resolve()
-    allowed = os.environ.get("EGO_SPACES_ALLOW_PROFILE", "")
-    if profile != get_default_hermes_root(home=profile).resolve() and (
-        not Path(allowed).is_absolute() or profile != Path(allowed).resolve()
-    ):
-        return None, None, "profile_disabled"
-    if sys.platform not in ("linux", "win32", "darwin"):
-        return None, None, "unsupported"
+    if fault := host_fault():
+        return None, None, fault
     if not re.fullmatch(
         r"[a-zA-Z0-9_.-]{0,64}", os.environ.get("EGO_SPACES_SERVER", "")
     ):
@@ -237,7 +262,7 @@ def invoke(action, **params):
     cli, boot, fault = discover()
     if fault:
         return {"fault": fault}
-    if action != "list" and _live and params.get("id") == _live.body.id:
+    if action != "list" and params.get("id") in _live:
         return {"fault": "busy"}
     slots = _lists if action == "list" else _slots if action == "view" else _actions
     if not slots.acquire(timeout=1):
@@ -287,6 +312,48 @@ def no_store(response):
 _recent = (None, 0.0, {})
 
 
+def avatar(profile_id):
+    if sys.platform != "linux" or os.environ.get("EGO_SPACES_SERVER") or not isinstance(profile_id, str):
+        return None
+    try:
+        from PIL import Image
+    except ImportError:
+        return None
+    if not re.fullmatch(r"Default|Profile [0-9]+", profile_id):
+        return None
+    root = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    directory = root / "CitroLabs/ego-lite" / profile_id
+    picture = directory / "Google Profile Picture.png"
+    try:
+        if directory.is_symlink():
+            return None
+        info = picture.lstat()
+        if not stat.S_ISREG(info.st_mode) or info.st_size > 2_000_000:
+            return None
+        return _thumbnail(picture, info.st_ino, info.st_mtime_ns)
+    except (OSError, ValueError, Image.DecompressionBombError):
+        return None
+
+
+@lru_cache(maxsize=32)
+def _thumbnail(picture, inode, modified):
+    from PIL import Image
+
+    with os.fdopen(os.open(picture, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as file:
+        info = os.fstat(file.fileno())
+        if (info.st_ino, info.st_mtime_ns) != (inode, modified):
+            return None
+        with Image.open(file, formats=["PNG", "JPEG", "WEBP"]) as image:
+            if max(image.size) > 2048:
+                return None
+            image.thumbnail((64, 64), Image.Resampling.LANCZOS)
+            icon = image.convert("RGBA")
+            icon.info.clear()
+            output = BytesIO()
+            icon.save(output, format="PNG")
+            return "data:image/png;base64," + base64.b64encode(output.getvalue()).decode("ascii")
+
+
 @router.get("/spaces")
 def spaces(response: Response):
     global _recent
@@ -296,14 +363,15 @@ def spaces(response: Response):
     boot = browser()
     result = invoke("list")
     # A temporary personal claim must never turn into a public agent thumbnail.
-    cast = _live
-    if cast and cast.boot == browser() and "spaces" in result:
-        result["spaces"] = [
-            dict(cast.original, titles=s["titles"], title=s["title"])
-            if s["id"] == cast.body.id and s["profileId"] == cast.original["profileId"]
-            else s
-            for s in result["spaces"]
-        ]
+    for i, row in enumerate(result.get("spaces", [])):
+        cast = _live.get(row["id"])
+        if cast and cast.boot == boot and row["profileId"] == cast.original["profileId"]:
+            result["spaces"][i] = dict(
+                cast.original, titles=row["titles"], title=row["title"]
+            )
+    for profile in result.get("profiles", []):
+        if icon := avatar(profile["id"]):
+            profile["avatar"] = icon
     if boot and "spaces" in result:
         _recent = (
             boot,
@@ -530,7 +598,8 @@ class Input(Session, Operation):
 
 
 LIVE = Path(__file__).with_name("live.js").read_text(encoding="utf-8")
-_live = None
+_live = {}  # One independent worker per Space, shared by REST and WebSocket.
+MAX_STREAMS = 4
 LEASE = 12
 
 
@@ -538,12 +607,11 @@ LEASE = 12
 _timings = deque(maxlen=20)
 # A REST poll can race the socket teardown. Retain only a short-lived failure
 # for the same session, never the frame, task details, or a Cast reference.
-_last_failure = None
+_failures = deque(maxlen=MAX_STREAMS)
 
 
 def disconnected(body):
-    if _last_failure:
-        token, until, reason = _last_failure
+    for token, until, reason in _failures:
         if time.monotonic() < until and secrets.compare_digest(body.session, token):
             return {"fault": reason}
     return {"fault": "expired"}
@@ -754,7 +822,6 @@ class Cast:
                 break
 
     async def run(self):
-        global _live, _last_failure
         proc = None
         try:
             cli, current, fault = discover()
@@ -768,13 +835,12 @@ class Cast:
             async def accept(reader, writer):
                 await accept_worker(reader, writer, joined, secret)
 
-            server = await asyncio.start_server(accept, "127.0.0.1", 0, limit=4000000)
-            try:
+            async with worker_listener(accept) as endpoint:
                 config = dict(
                     self.body.model_dump(),
                     boot=self.boot,
                     action="live",
-                    port=server.sockets[0].getsockname()[1],
+                    **endpoint,
                     secret=secret,
                     proof=proof,
                 )
@@ -800,9 +866,6 @@ class Cast:
                 await asyncio.wait_for(asyncio.to_thread(feed), 4)
                 reader, self.writer = await asyncio.wait_for(joined, 6)
                 self.writer.write(proof.encode("ascii") + b"\n")
-            finally:
-                # Waiting for all clients here would deadlock the active stream.
-                server.close()
             if self.stopping:
                 self.stop()
             await self.read(reader)
@@ -811,7 +874,7 @@ class Cast:
         finally:
             reason = self.result.get("fault")
             if reason and not self.stopping:
-                _last_failure = (self.token, time.monotonic() + LEASE, reason)
+                _failures.append((self.token, time.monotonic() + LEASE, reason))
                 if reason == "no_frame":
                     _timings.append(
                         {
@@ -834,8 +897,8 @@ class Cast:
                 if not waiter.done():
                     waiter.set_result({"fault": "expired"})
             self.latest = {}
-            if _live is self:
-                _live = None
+            if _live.get(self.body.id) is self:
+                del _live[self.body.id]
             self.closed.set()
             self.painted.set()
             self.ready.set()
@@ -843,9 +906,8 @@ class Cast:
 
 @router.post("/live/start")
 async def start(body: Start, response: Response):
-    global _live
     no_store(response)
-    if _live or not _control.acquire(False):
+    if body.id in _live or len(_live) >= MAX_STREAMS or not _control.acquire(False):
         return {"fault": "busy"}
     held = True
     try:
@@ -874,7 +936,7 @@ async def start(body: Start, response: Response):
             original["personal"] or original["delegated"]
         ):
             return {"fault": "private"}
-        cast = _live = Cast(body, boot, original)
+        cast = _live[body.id] = Cast(body, boot, original)
         cast.worker = asyncio.create_task(cast.run())
         try:
             await asyncio.wait_for(cast.ready.wait(), 9)
@@ -889,20 +951,16 @@ async def start(body: Start, response: Response):
             pass
         if cast.closed.is_set():
             return cast.result
-        return {"session": cast.token, "channel": cast.channel, "first": cast.latest}
+        return {"session": cast.token, "first": cast.latest, **client_channel(cast)}
     finally:
         if held:
             _control.release()
 
 
 def resolve(body):
-    cast = _live
-    if (
-        cast
-        and secrets.compare_digest(body.session, cast.token)
-        and browser() == cast.boot
-    ):
-        return cast
+    for cast in tuple(_live.values()):
+        if secrets.compare_digest(body.session, cast.token) and browser() == cast.boot:
+            return cast
 
 
 @router.post("/live/next")
@@ -963,18 +1021,16 @@ async def stop(body: Session, response: Response):
         return {"fault": "return_unknown"}
     return cast.result
 
-
 @router.websocket("/live/events")
 async def events(ws: WebSocket, channel: str, after: int = 0):
     from hermes_cli import web_server_chat as auth
 
-    cast = _live
+    cast = next((c for c in tuple(_live.values()) if c.channel == channel), None)
     if not (
         auth._ws_auth_ok(ws)
         and auth._ws_request_is_allowed(ws)
         and cast
         and browser() == cast.boot
-        and channel == cast.channel
     ):
         await ws.close(code=4403)
         return

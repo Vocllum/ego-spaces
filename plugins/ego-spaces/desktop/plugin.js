@@ -1,5 +1,5 @@
 // src/plugin.jsx
-import * as React from "react";
+import * as React3 from "react";
 import * as sdk from "@hermes/plugin-sdk";
 
 // src/i18n.js
@@ -14,13 +14,12 @@ var enFaults = {
   unsupported: "Ego Spaces does not support the operating system on this backend.",
   busy: "The browser is busy. Try again.",
   api: "Connection lost. Try again.",
-  changed: "The space or tab changed. Refresh to continue.",
+  changed: "The space or tab has changed.",
   protected: "This tab or space is protected. Manage it in Ego Lite.",
-  retained: "Ego Lite kept some tabs open. Check the space.",
   duplicate: "A space with this name already exists. Choose another name.",
   no_page: "No page to preview. Only HTTP and HTTPS pages are supported.",
   no_frame: "No image received. Open the Ego Lite window on the backend host and reconnect.",
-  private: "Check who has control in Ego Lite before trying again.",
+  private: "You don’t have permission to perform this action.",
   return_unknown: "Couldn’t confirm that control was returned. Check Ego Lite.",
   outdated: "Update Ego Spaces on the Hermes backend to enable live view.",
   navigation: "Couldn’t open the page. Check the address or network connection.",
@@ -28,7 +27,7 @@ var enFaults = {
   history: "No page available in the browsing history.",
   focus: "Click a text field on the page first.",
   sensitive: "Enter sensitive information directly in Ego Lite.",
-  unknown: "Couldn’t confirm the result. The space list has been refreshed."
+  unknown: "Couldn’t confirm the result."
 };
 var en = {
   ...enFaults,
@@ -46,7 +45,9 @@ var en = {
   overview: "Spaces overview",
   allProfiles: "All profiles",
   stalePreview: "Previous preview",
-  refresh: "Refresh spaces",
+  retry: "Retry",
+  noProfiles: "No Ego Lite profile is available to create a space.",
+  updateToCreate: "Update Ego Spaces on the Hermes backend to create spaces.",
   returnToPage: "Back to current page",
   newTab: "New tab",
   printPreview: "Print preview",
@@ -87,7 +88,7 @@ var en = {
   avatar: "U",
   loading: "Loading spaces…",
   chooseSpace: "Select a space",
-  waitingFrame: "Connected. Waiting for the first frame…",
+  waitingFrame: "Loading page…",
   connecting: "Connecting to Ego Lite…",
   selectTab: "Select a tab above",
   openPage: "Enter an address above to open a page",
@@ -98,11 +99,11 @@ var en = {
   drag: "Drag to move the controls. Double-click to reset.",
   aiControl: "Agent is in control",
   waitingForYou: "Waiting for you",
-  watchTabs: "Following the agent. Take over to switch tabs.",
+  watchTabs: "Take over to switch tabs.",
   takeOver: "Take over",
   endTask: "End task",
   waitingHermes: "Waiting for Hermes to connect…",
-  controlGranted: "You now have control",
+  notClosed: "Still open",
   defaultName: (n) => `New space ${n}`,
   spaceCount: (n) => `${n} ${n === 1 ? "space" : "spaces"}`,
   tabCount: (n) => `${n} ${n === 1 ? "tab" : "tabs"}`,
@@ -117,23 +118,22 @@ var zhFaults = {
   profile_disabled: "使用命名的 Hermes 配置时，请将 EGO_SPACES_ALLOW_PROFILE 设为该配置目录的绝对路径。",
   offline: "请在后端主机上用运行 Hermes 的同一用户启动 Ego Lite。",
   unsupported: "Ego Spaces 暂不支持此后端的操作系统。",
-  busy: "浏览器繁忙，请重试。",
-  api: "连接中断，请重试。",
-  changed: "空间或标签页已变化，请刷新。",
+  busy: "浏览器暂时繁忙。",
+  api: "连接中断。",
+  changed: "空间或标签页已变化。",
   protected: "浏览器保护了此标签页或空间，请在 Ego Lite 中操作。",
-  retained: "Ego Lite 保留了部分标签页，请核对空间。",
   duplicate: "已有同名空间，请换个名字。",
   no_page: "暂无可预览的网页，仅支持 HTTP 和 HTTPS。",
   no_frame: "未收到画面。请在后端主机上打开 Ego Lite 窗口后重新连接。",
-  private: "当前空间不允许此操作，请在 Ego Lite 中检查控制权。",
-  return_unknown: "无法确认控制权已归还，请在 Ego Lite 中核对。",
+  private: "没有此空间的操作权限。",
+  return_unknown: "无法确认是否已交还控制权。请在 Ego Lite 查看谁在控制。",
   outdated: "请更新 Hermes 后端的 Ego Spaces 以启用实时查看。",
   navigation: "网页未能打开，请检查网址或网络。",
   address: "请输入完整的 HTTP 或 HTTPS 网页地址。",
   history: "没有可访问的网页记录。",
   focus: "请先点击网页中的输入框。",
   sensitive: "请在 Ego Lite 中输入敏感信息。",
-  unknown: "操作结果未确认，已重新获取空间列表。"
+  unknown: "无法确认操作结果。"
 };
 var zh = {
   ...zhFaults,
@@ -150,8 +150,10 @@ var zh = {
   switchSpaces: "切换空间",
   overview: "空间总览",
   allProfiles: "全部浏览器配置",
-  stalePreview: "上次预览，尚未更新",
-  refresh: "刷新空间",
+  stalePreview: "上次预览",
+  retry: "重试",
+  noProfiles: "未找到可用于新建空间的浏览器配置。",
+  updateToCreate: "请更新 Hermes 后端的 Ego Spaces 后再新建空间。",
   returnToPage: "返回当前网页",
   newTab: "新标签页",
   printPreview: "打印预览",
@@ -192,7 +194,7 @@ var zh = {
   avatar: "我",
   loading: "正在读取空间…",
   chooseSpace: "请选择一个空间",
-  waitingFrame: "已连接，正在等待网页首帧…",
+  waitingFrame: "正在加载网页…",
   connecting: "正在连接 Ego Lite…",
   selectTab: "从上方选择一个网页标签",
   openPage: "从上方输入网址打开网页",
@@ -203,11 +205,11 @@ var zh = {
   drag: "拖动控制条，双击复位",
   aiControl: "Agent 正在控制",
   waitingForYou: "等待你处理",
-  watchTabs: "正在跟随 Agent，接管后可切换标签页",
+  watchTabs: "接管后可切换标签页",
   takeOver: "接管",
   endTask: "终止任务",
   waitingHermes: "等待 Hermes 连接…",
-  controlGranted: "已交给你",
+  notClosed: "未关闭",
   defaultName: (n) => `新空间 ${n}`,
   spaceCount: (n) => `${n} 个空间`,
   tabCount: (n) => `${n} 个标签页`,
@@ -238,12 +240,13 @@ function registerI18n(ctx, usePluginI18n2) {
 }
 
 // src/live.js
-var releasing = Promise.resolve();
-var waitForRelease = () => releasing;
-function connectLive(ctx, valid, space, mode, update, fail, listing = 0, viewport) {
+var owners = /* @__PURE__ */ new Map();
+var releases = /* @__PURE__ */ new Map();
+var waitForRelease = () => Promise.all([...releases.values()]);
+function connectLive(ctx, valid, space, mode, update, fail, listing = 0, viewport, signal) {
   const requested = performance.now();
   let sent, opened, received, reported = false;
-  let ended = false, session, dispose, fallback, timer, ack = 0, lastPush = 0, polling = false, stopPromise;
+  let ended = false, session, dispose, fallback, cancelRetry, timer, ack = 0, lastPush = 0, polling = false, stopPromise;
   const post = (action, body = {}) => ctx.rest("/live/" + action, {
     method: "POST",
     timeoutMs: action === "stop" ? 16e3 : 12e3,
@@ -253,25 +256,35 @@ function connectLive(ctx, valid, space, mode, update, fail, listing = 0, viewpor
   function close() {
     if (stopPromise) return stopPromise;
     ended = true;
+    signal?.removeEventListener("abort", close);
     clearInterval(timer);
     clearTimeout(fallback);
+    cancelRetry?.();
     dispose?.();
     stopPromise = opening.then(async () => {
       if (!session) return {};
-      if (!valid()) return { fault: "return_unknown" };
-      try {
-        return await post("stop");
-      } catch {
-        return { fault: "return_unknown" };
+      if (valid()) {
+        try {
+          const result = await post("stop");
+          if (result?.ended === true && result.returned === true) return { ended: true, returned: true };
+        } catch {
+        }
       }
+      return { fault: mode === "control" ? "return_unknown" : "api" };
     });
-    releasing = stopPromise;
+    if (owners.get(space.key) === close) {
+      owners.delete(space.key);
+      releases.set(space.key, stopPromise);
+      stopPromise.then(() => {
+        if (releases.get(space.key) === stopPromise) releases.delete(space.key);
+      });
+    }
     return stopPromise;
   }
   function lost(fault) {
     if (active()) {
       close();
-      fail(fault || "api");
+      fail(mode === "view" && fault === "return_unknown" ? "api" : fault || "api");
     }
   }
   function receive(msg) {
@@ -310,17 +323,29 @@ function connectLive(ctx, valid, space, mode, update, fail, listing = 0, viewpor
       keeping = false;
     }
   }
-  const opening = releasing.then(async () => {
+  const opening = Promise.resolve().then(async () => {
+    if (!active()) return;
+    if (owners.has(space.key)) return lost("busy");
+    owners.set(space.key, close);
+    await releases.get(space.key);
     if (!active()) return;
     try {
       sent = performance.now();
-      const result = await post("start", {
-        id: space.id,
-        key: space.key,
-        confirmed: true,
-        mode,
-        viewport
-      });
+      const request = { id: space.id, key: space.key, confirmed: true, mode, viewport };
+      let result = await post("start", request);
+      for (let retry = 0; retry < 10 && active(); retry++) {
+        if (result?.fault !== "busy" || "session" in result || "ended" in result || "returned" in result) break;
+        await new Promise((resolve) => {
+          const timer2 = setTimeout(resolve, Math.min(150 * 2 ** retry, 2e3));
+          cancelRetry = () => {
+            clearTimeout(timer2);
+            resolve();
+          };
+        });
+        cancelRetry = null;
+        if (!active()) return;
+        result = await post("start", request);
+      }
       if (!result?.session) return lost(result?.fault);
       opened = performance.now();
       session = result.session;
@@ -344,6 +369,8 @@ function connectLive(ctx, valid, space, mode, update, fail, listing = 0, viewpor
       lost("api");
     }
   });
+  if (signal?.aborted) close();
+  else signal?.addEventListener("abort", close);
   const inputs = [];
   let flushing = false;
   async function drain() {
@@ -409,6 +436,7 @@ var setupFaults = /* @__PURE__ */ new Set([
   "offline",
   "missing_cli",
   "profile_disabled",
+  "worker",
   "incompatible",
   "elevated",
   "unsupported"
@@ -416,11 +444,13 @@ var setupFaults = /* @__PURE__ */ new Set([
 var ref = (s) => ({ id: s.id, key: s.key });
 var itemsFor = (items, filter) => items.filter((s) => !filter || s.profileId === filter);
 var visible = (state) => itemsFor(state.items, state.filter);
+var previewFor = (state, s) => s.agent ? state.frames[s.key] : state.previews[s.key];
 var sort = (s) => s.agent ? 0 : s.delegated ? 1 : 2;
 var empty = () => ({
   items: [],
   profiles: [],
   frames: {},
+  previews: {},
   selected: null,
   filter: "",
   error: "",
@@ -429,10 +459,12 @@ var empty = () => ({
   modern: false,
   streaming: false,
   sending: false,
-  notice: ""
+  notice: "",
+  unclosed: null
 });
 function createStore(ctx, valid) {
-  let state = empty(), live = true, queued = false, overview = false, epoch = 0, queue = [], running = 0, refreshTimer;
+  let state = empty(), live = true, queued = false, overview = false, epoch = 0, queue = [], running = 0, lastSync = -Infinity, closeTimer, refreshTimer;
+  const lifetime = new AbortController();
   const jobs = /* @__PURE__ */ new Map(), listeners = /* @__PURE__ */ new Set();
   const active = () => live && valid();
   function set(change) {
@@ -535,14 +567,15 @@ function createStore(ctx, valid) {
     if (selected && !state.streaming) frame(selected, true, void 0, true);
     for (const s of items) if (s !== selected || overview) frame(s, false, void 0, force);
   }
-  async function refresh(retry = true, force = false) {
+  async function refresh(force = false, attempt = 0) {
+    clearTimeout(refreshTimer);
     if (!active()) return;
     if (state.loading || state.sending) {
       queued = true;
       return;
     }
-    clearTimeout(refreshTimer);
     const start = epoch, requested = performance.now();
+    lastSync = requested;
     set({ loading: true });
     try {
       let r;
@@ -552,34 +585,35 @@ function createStore(ctx, valid) {
         r = { fault: "api" };
       }
       if (!active() || start !== epoch) return;
-      if (r?.fault === "busy" && state.ready && !state.error) {
-        if (retry) refreshTimer = setTimeout(() => refresh(false, force), 400);
-        else {
-          const frames2 = {};
-          for (const [key, frame2] of Object.entries(state.frames))
-            frames2[key] = { ...frame2, stale: true };
-          set({ frames: frames2, notice: "busy" });
-        }
-        return;
-      }
       if (!Array.isArray(r?.spaces)) {
+        const fault = faultKey(r?.fault, "api");
+        const delay = [400, 900, 1800, 3600][attempt];
+        if ((fault === "busy" || fault === "api" || fault === "changed") && delay) {
+          refreshTimer = setTimeout(() => refresh(force, attempt + 1), delay);
+          return;
+        }
         cancel();
-        if (setupFaults.has(r?.fault)) set({ ...empty(), ready: true, error: r.fault });
+        if (setupFaults.has(fault)) set({ ...empty(), ready: true, error: fault });
         else {
-          set({ frames: {}, error: faultKey(r?.fault, "api") });
-          if (retry) refreshTimer = setTimeout(() => refresh(false), 900);
+          suspend();
+          set({ ready: true, frames: {}, previews: {}, error: fault });
         }
         return;
       }
-      const items = r.spaces.sort((a, b) => sort(a) - sort(b)), frames = {};
+      const items = r.spaces.sort((a, b) => sort(a) - sort(b)), frames = {}, previews = {};
+      let selected = null;
       for (const s of items) {
         const prev = state.items.find((x) => x.key === s.key);
-        if (!prev || prev.agent !== s.agent) {
+        if (!prev || prev.agent !== s.agent || prev.delegated !== s.delegated || prev.profileId !== s.profileId || prev.id !== s.id) {
           jobs.delete(s.key);
           continue;
         }
+        if (s.key === state.selected) selected = s.key;
+        const preview = state.previews[s.key];
+        if (preview && !s.agent && (s.personal || s.delegated) && preview.profileId === s.profileId && preview.delegated === s.delegated && (preview.listTitle === s.title || preview.liveTitle === s.title)) previews[s.key] = preview;
         const f = state.frames[s.key];
-        if (f && (s.agent || (s.personal || s.delegated) && f.returned)) frames[s.key] = f;
+        if (s.agent && prev.title !== s.title) jobs.delete(s.key);
+        else if (f && (s.agent || (s.personal || s.delegated) && f.returned)) frames[s.key] = f;
       }
       for (const key of jobs.keys())
         if (!items.some((s) => s.key === key && s.agent)) jobs.delete(key);
@@ -588,14 +622,13 @@ function createStore(ctx, valid) {
         if (s.profileId && !profiles.some((p) => p.id === s.profileId))
           profiles.push({ id: s.profileId, name: s.profile, missing: true });
       const filter = profiles.some((p) => p.id === state.filter) ? state.filter : "";
-      const selected = items.some((s) => s.key === state.selected) ? state.selected : null;
       set({
         items,
         frames,
+        previews,
         profiles,
         selected,
         filter,
-        notice: state.selected && !selected && overview ? "changed" : state.notice === "busy" ? "" : state.notice,
         ready: true,
         error: "",
         listing: Math.round(performance.now() - requested),
@@ -605,18 +638,24 @@ function createStore(ctx, valid) {
         streaming: r.version >= 4
       });
       draw(force);
+      return items;
     } finally {
       if (active()) {
         set({ loading: false });
         if (queued && !state.sending) {
           queued = false;
-          refresh();
+          refresh(overview);
         }
       }
     }
   }
   function clearPrivate() {
     return Object.fromEntries(Object.entries(state.frames).filter(([, f]) => !f.returned));
+  }
+  function suspend() {
+    const selected = state.items.some((s) => s.key === state.selected && s.agent) ? state.selected : null;
+    if (selected !== state.selected || Object.keys(state.previews).length)
+      set({ selected, previews: {} });
   }
   function select(s) {
     if (state.sending || state.error || !state.items.some((x) => x.key === s.key)) return;
@@ -634,11 +673,14 @@ function createStore(ctx, valid) {
     cancel();
     const frames = clearPrivate();
     if (s) delete frames[s.key];
-    set({ sending: true, loading: false, notice: "", frames });
+    const previews = { ...state.previews };
+    if (s) delete previews[s.key];
+    clearTimeout(closeTimer);
+    set({ sending: true, loading: false, notice: "", unclosed: null, frames, previews });
     let r;
     try {
+      await waitForRelease();
       if (path2 === "/close") {
-        await waitForRelease();
         const check = await call("/review", ref(s));
         r = params.onlyTab && check?.review && params.onlyTab !== check.onlyTab ? { fault: "changed" } : check?.review ? await call("/close", { ...ref(s), review: check.review, confirmed: true }) : check || { fault: "unknown" };
       } else r = await call(path2, { ...s ? ref(s) : {}, ...params });
@@ -655,9 +697,17 @@ function createStore(ctx, valid) {
       if (!state.streaming) frame(target, true);
       return r;
     }
-    set({ sending: false, notice: r?.fault ? faultKey(r.fault) : "" });
+    const verifyClose = path2 === "/close" && r?.fault === "retained";
+    if (verifyClose) await new Promise((resolve) => setTimeout(resolve, 300));
+    if (!active()) return { fault: "changed" };
+    set({ sending: false, notice: r?.fault && !verifyClose ? faultKey(r.fault) : "" });
     queued = false;
-    await refresh();
+    const listed = await refresh();
+    if (verifyClose && listed && active()) {
+      if (!listed.some((row) => row.id === s.id && row.key === s.key)) return r;
+      set({ unclosed: s.key });
+      closeTimer = setTimeout(() => set({ unclosed: null }), 4e3);
+    }
     if (!active()) return { fault: "changed" };
     if (r?.ok && (path2 === "/create" || path2 === "/control")) {
       const target2 = state.items.find((x) => x.id === (r.id ?? s?.id));
@@ -678,7 +728,26 @@ function createStore(ctx, valid) {
       return () => listeners.delete(f);
     },
     refresh,
-    reload: () => refresh(true, true),
+    reload: () => refresh(true),
+    sync: () => refresh(overview),
+    // The switcher needs counts during a live session, never a new selection or a frame.
+    async readSpaceStatus() {
+      if (!active() || overview || !state.selected || state.loading || state.sending) return;
+      const { items, filter, selected } = state;
+      const start = epoch;
+      let reply;
+      try {
+        reply = await call("/spaces");
+      } catch {
+        return;
+      }
+      if (!active() || start !== epoch || overview || state.sending || state.items !== items || state.selected !== selected || state.filter !== filter || !Array.isArray(reply?.spaces)) return;
+      return itemsFor(reply.spaces, filter).map(({ agent, delegated }) => ({ agent, delegated }));
+    },
+    revisit() {
+      if (overview && !state.loading && !state.sending && !jobs.size && (!state.error || ["offline", "api", "busy"].includes(state.error)) && performance.now() - lastSync > 2e3)
+        refresh(true);
+    },
     overview(value) {
       overview = value;
       if (value) draw();
@@ -688,12 +757,17 @@ function createStore(ctx, valid) {
       }
     },
     select,
+    restore(key) {
+      const watched = visible(state).find((s) => s.agent && s.key === key);
+      if (watched) select(watched);
+    },
+    suspend,
     act,
     frame,
     filter: (id) => {
       if (!state.sending) {
         cancel();
-        set({ filter: id, frames: {}, loading: false, notice: "" });
+        set({ filter: id, frames: {}, previews: {}, loading: false, notice: "" });
         draw();
       }
     },
@@ -705,18 +779,44 @@ function createStore(ctx, valid) {
       update,
       fail,
       state.listing,
-      state.adaptive ? viewport : void 0
+      state.adaptive ? viewport : void 0,
+      lifetime.signal
     ),
+    // Visited thumbnails are display-only and never trigger a capture.
+    rememberPreview(key, image, title2, count) {
+      const s = state.items.find((item) => item.key === key);
+      if (!s || key !== state.selected || s.agent || !(s.personal || s.delegated) || state.error) return;
+      const previews = { ...state.previews };
+      delete previews[key];
+      if (image) {
+        const keys = Object.keys(previews);
+        if (keys.length >= 16) delete previews[keys[0]];
+        previews[key] = {
+          image,
+          count,
+          listTitle: s.title,
+          liveTitle: title2?.slice(0, 130),
+          profileId: s.profileId,
+          delegated: s.delegated
+        };
+      }
+      set({ previews });
+    },
+    clearPreviews() {
+      if (Object.keys(state.previews).length) set({ previews: {} });
+    },
     thumbnail(s, frame2) {
       if (s.agent && state.selected === s.key && frame2.image)
         set({ frames: { ...state.frames, [s.key]: { ...frame2, big: true } } });
     },
     forget: () => {
-      if (!state.sending) set({ frames: clearPrivate(), notice: "" });
+      if (!state.sending) set({ frames: clearPrivate(), previews: {}, notice: "" });
     },
-    clear: () => set({ selected: null, frames: clearPrivate(), notice: "" }),
+    clear: () => set({ selected: null, frames: clearPrivate(), previews: {}, notice: "" }),
     dispose() {
       live = false;
+      clearTimeout(closeTimer);
+      lifetime.abort();
       cancel();
       listeners.clear();
       state = empty();
@@ -738,12 +838,178 @@ function installMark(ctx) {
 }
 
 // src/panel.css
-var panel_default = ".ego-spaces-v2 {\n  --ink: var(--ui-text-primary, var(--foreground));\n  --sub: var(--ui-text-secondary, var(--muted-foreground));\n  --edge: color-mix(in srgb, var(--ink) 11%, transparent);\n  --hover: color-mix(in srgb, var(--ink) 7%, transparent);\n  --surface: color-mix(in srgb, var(--ink) 4%, transparent);\n  --blue: var(--ui-info, var(--ui-accent));\n  --accent: var(--ui-accent, var(--accent));\n  height: 100%;\n  min-height: 0;\n  min-width: 0;\n  color: var(--ink);\n  font-family: inherit;\n  font-size: 13px;\n  line-height: 1.45;\n  overflow: hidden;\n  * {\n    box-sizing: border-box;\n  }\n  button,\n  input,\n  select {\n    font: inherit;\n    color: inherit;\n    min-width: 0;\n    border: none;\n    background: none;\n    padding: 0;\n    letter-spacing: inherit;\n  }\n  button,\n  select {\n    cursor: pointer;\n  }\n  button {\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    gap: 6px;\n    transition:\n      background-color 0.13s,\n      box-shadow 0.13s,\n      color 0.13s;\n  }\n  button:disabled,\n  select:disabled {\n    opacity: 0.58;\n    cursor: default;\n  }\n  button:focus-visible,\n  input:focus-visible,\n  label:focus-within {\n    outline: 2px solid var(--accent);\n    outline-offset: 1px;\n  }\n  svg {\n    flex-shrink: 0;\n    display: block;\n  }\n  h2,\n  h3,\n  p,\n  ul {\n    margin: 0;\n    padding: 0;\n  }\n  h2,\n  h3,\n  strong,\n  b {\n    font-weight: 560;\n    color: var(--ink);\n    line-height: 1.4;\n  }\n  h2 {\n    font-size: 15px;\n    letter-spacing: -0.3px;\n  }\n  h3 {\n    font-size: 14px;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n    min-width: 0;\n  }\n  small,\n  .es-count {\n    font-size: 12px;\n    color: var(--sub);\n    font-variant-numeric: tabular-nums;\n  }\n  .es-root,\n  .es-page,\n  .es-rail,\n  .es-view {\n    display: flex;\n    min-height: 0;\n    min-width: 0;\n    height: 100%;\n    overflow: hidden;\n  }\n  .es-root {\n    width: 100%;\n  }\n  .es-page {\n    width: 100%;\n    flex: 1;\n  }\n  .es-view,\n  .es-rail {\n    flex-direction: column;\n    flex: 1;\n    container-type: inline-size;\n  }\n  header,\n  .es-tools,\n  .es-step,\n  .es-info,\n  .es-name,\n  .es-create > div,\n  .es-profile,\n  .es-alert {\n    display: flex;\n    align-items: center;\n    min-width: 0;\n  }\n  header {\n    padding: 10px 13px;\n    gap: 6px;\n    flex: none;\n    min-height: 50px;\n  }\n  header small {\n    white-space: nowrap;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    max-width: 22%;\n  }\n  .es-rail header {\n    padding: 13px 13px 8px 17px;\n    gap: 5px;\n  }\n  .es-rail header h2 {\n    margin: 0 2px 0 4px;\n  }\n  .es-count {\n    font-size: 13px;\n  }\n  .es-fill {\n    flex: 1;\n  }\n  .es-btn {\n    height: 29px;\n    width: 29px;\n    flex-shrink: 0;\n    color: var(--sub);\n    border-radius: 8px;\n  }\n  .es-btn:hover:enabled,\n  .es-profile:hover,\n  .es-secondary:hover:enabled,\n  .es-symbol {\n    background: var(--hover);\n    color: var(--ink);\n  }\n  .es-btn:active:enabled {\n    transform: scale(0.95);\n  }\n  .spinning svg {\n    animation: es-spin 0.9s linear infinite;\n  }\n  .es-tools {\n    justify-content: space-between;\n    padding: 0 16px 8px;\n    flex: none;\n    font-size: 12px;\n    color: var(--sub);\n  }\n  .es-profile {\n    position: relative;\n    gap: 6px;\n    max-width: 80%;\n    padding: 5px 7px;\n    border-radius: 7px;\n    color: var(--sub);\n    background: var(--surface);\n    cursor: pointer;\n  }\n  .es-profile span,\n  .es-name strong,\n  .es-name span,\n  .es-info span,\n  .es-caption > small,\n  nav button span {\n    white-space: nowrap;\n    overflow: hidden;\n    text-overflow: ellipsis;\n  }\n  .es-profile select {\n    position: absolute;\n    inset: 0;\n    width: 100%;\n    height: 100%;\n    opacity: 0;\n  }\n  .es-profile option {\n    background: var(--background);\n    color: var(--ink);\n  }\n  .es-symbol {\n    display: inline-grid;\n    place-items: center;\n    flex: none;\n    width: 33px;\n    height: 33px;\n    border-radius: 10px;\n    color: var(--sub);\n  }\n  .es-empty,\n  .es-private {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    flex-direction: column;\n    gap: 10px;\n    text-align: center;\n    padding: 24px;\n    flex: 1;\n    min-height: 0;\n    overflow: auto;\n    color: var(--sub);\n    overflow-wrap: anywhere;\n  }\n  .es-empty svg {\n    opacity: 0.7;\n  }\n  .es-empty small {\n    max-width: 26em;\n  }\n  .es-empty button,\n  .es-private button {\n    margin-top: 8px;\n  }\n  .es-private {\n    display: grid;\n    place-items: center;\n    grid-template-columns: minmax(0, 1fr);\n  }\n  .es-private > div {\n    max-width: 340px;\n    width: 100%;\n  }\n  .es-private h2 {\n    margin: 12px 0 4px;\n    font-size: 18px;\n  }\n  .es-private .es-symbol {\n    height: 46px;\n    width: 46px;\n    border-radius: 15px;\n  }\n  .es-private ul {\n    margin: 20px 0 14px;\n  }\n  .es-private li {\n    display: flex;\n    gap: 10px;\n    text-align: left;\n    color: var(--ink);\n    padding: 10px;\n    align-items: center;\n    background: var(--surface);\n    margin: 4px 0;\n    border-radius: 9px;\n  }\n  .es-private p {\n    margin: 10px 0;\n  }\n  .es-view:fullscreen {\n    background: var(--background);\n    width: 100%;\n    height: 100%;\n    color: var(--ink);\n  }\n  .es-view header {\n    border-bottom: 1px solid var(--edge);\n    gap: 4px;\n  }\n  .es-view header h3 {\n    margin: 0 5px;\n  }\n  .es-step {\n    gap: 1px;\n    flex: none;\n  }\n  .es-step small {\n    max-width: none;\n  }\n  .es-info {\n    justify-content: space-between;\n    gap: 10px;\n    font-size: 11.5px;\n    color: var(--sub);\n    padding: 8px 15px;\n    flex: none;\n    font-variant-numeric: tabular-nums;\n  }\n  .es-info span + span {\n    flex-shrink: 0;\n  }\n  nav {\n    display: flex;\n    flex: none;\n    gap: 5px;\n    padding: 8px 12px 1px;\n    overflow: auto;\n    scrollbar-width: thin;\n  }\n  nav button {\n    max-width: 190px;\n    flex: none;\n    padding: 6px 10px;\n    color: var(--sub);\n    border-radius: 8px;\n    font-size: 12px;\n  }\n  nav button:hover,\n  nav button[aria-pressed='true'] {\n    color: var(--ink);\n    background: var(--hover);\n  }\n  .es-canvas {\n    flex: 1;\n    min-height: 0;\n    display: flex;\n    overflow: auto;\n    overscroll-behavior: contain;\n    padding: 4px 14px 0;\n  }\n  .es-canvas img {\n    display: block;\n    width: 100%;\n    height: 100%;\n    object-fit: contain;\n    cursor: zoom-in;\n    border-radius: 8px;\n    margin: auto;\n  }\n  .es-canvas.zoom img {\n    width: auto;\n    height: auto;\n    max-width: none;\n    max-height: none;\n    cursor: zoom-out;\n    flex: none;\n  }\n  footer {\n    display: flex;\n    align-items: center;\n    flex-direction: column;\n    gap: 10px;\n    flex: none;\n    padding: 12px 16px 17px;\n    text-align: center;\n    max-height: 66%;\n    overflow: auto;\n  }\n  footer:empty {\n    display: none;\n  }\n  .es-hand,\n  .es-secondary,\n  .es-primary {\n    padding: 7px 14px;\n    border-radius: 9px;\n    font-weight: 520;\n  }\n  .es-hand {\n    background: var(--ink);\n    color: var(--background);\n    border-radius: 22px;\n    padding: 9px 23px;\n    font-size: 14px;\n    box-shadow: 0 2px 10px var(--edge);\n  }\n  .es-secondary {\n    background: var(--surface);\n  }\n  .es-primary {\n    background: var(--ink);\n    color: var(--background);\n  }\n  .es-hand:hover,\n  .es-primary:hover {\n    opacity: 0.87;\n  }\n  .es-create {\n    padding: 13px 15px;\n    background: var(--surface);\n    border: 1px solid var(--edge);\n    border-radius: 13px;\n    width: min(100%, 400px);\n    text-align: left;\n    overflow-wrap: anywhere;\n  }\n  .es-create {\n    width: auto;\n    margin: 3px 13px 10px;\n    padding: 10px;\n    flex: none;\n  }\n  .es-create input {\n    display: block;\n    width: 100%;\n    background: var(--background);\n    border-radius: 7px;\n    padding: 7px 10px;\n    margin-bottom: 9px;\n  }\n  .es-create > div {\n    gap: 8px;\n    font-size: 12px;\n  }\n  .es-create label {\n    flex: 1;\n  }\n  .es-create .es-primary {\n    padding: 5px 10px;\n  }\n  .es-create small {\n    display: block;\n    margin-top: 8px;\n  }\n  .es-alert {\n    overflow-wrap: anywhere;\n    margin: 5px 14px 10px;\n    padding: 9px 10px;\n    border-radius: 9px;\n    background: var(--hover);\n    color: var(--sub);\n    font-size: 12px;\n    gap: 6px;\n    justify-content: space-between;\n  }\n  .es-alert button {\n    flex: none;\n    color: var(--ink);\n  }\n  @container (max-width:480px) {\n    .es-step,\n    .es-view header > small {\n      display: none;\n    }\n    .es-view header {\n      padding: 6px;\n      gap: 1px;\n    }\n    .es-info {\n      padding: 6px 9px;\n    }\n    .es-canvas {\n      padding: 4px 6px;\n    }\n    .es-private {\n      padding: 16px;\n    }\n  }\n\n  .es-top,\n  .es-fixes,\n  .es-address,\n  .es-url,\n  .es-actions,\n  .es-tab,\n  .es-type {\n    display: flex;\n    align-items: center;\n    gap: 5px;\n    min-width: 0;\n  }\n  .es-top {\n    padding: 6px 9px 0;\n    flex: none;\n    background: var(--surface);\n    gap: 8px;\n  }\n  .es-fixes {\n    flex: none;\n    margin-bottom: 4px;\n    gap: 2px;\n  }\n  .es-top nav {\n    display: flex;\n    flex: 1;\n    gap: 4px;\n    padding: 0;\n    align-items: center;\n    min-width: 0;\n    overflow: auto;\n    scrollbar-width: none;\n  }\n  .es-tab {\n    height: 34px;\n    max-width: min(232px, 85%);\n    min-width: min(128px, 75%);\n    flex: 0 1 192px;\n    color: var(--sub);\n    border-radius: 10px 10px 0 0;\n    position: relative;\n  }\n  .es-tab.current,\n  .es-tab:hover {\n    background: var(--hover);\n    color: var(--ink);\n  }\n  .es-tab > button:first-child,\n  .es-top nav > span {\n    justify-content: flex-start;\n    flex: 1;\n    max-width: 100%;\n    min-width: 0;\n    padding: 6px 12px;\n    gap: 8px;\n    font-size: 12px;\n  }\n  .es-top nav > span {\n    max-width: min(225px, 100%);\n  }\n  .es-tab > button:first-child:hover,\n  .es-tab > button:first-child[aria-pressed='true'] {\n    background: none;\n    color: inherit;\n  }\n  .es-tab span,\n  .es-url span {\n    white-space: nowrap;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    min-width: 0;\n  }\n  .es-tab .es-btn {\n    width: 24px;\n    height: 24px;\n    margin-right: 5px;\n    padding: 0;\n  }\n  .es-address {\n    flex: none;\n    padding: 6px 10px 7px;\n    border-bottom: 1px solid var(--edge);\n    gap: 3px;\n  }\n  .es-url {\n    background: var(--surface);\n    border-radius: 16px;\n    flex: 1;\n    justify-content: flex-start;\n    gap: 9px;\n    height: 30px;\n    color: var(--sub);\n    padding: 0 12px;\n    margin: 0 4px;\n    font-size: 12px;\n    overflow: hidden;\n  }\n  .es-url input,\n  .es-type input {\n    flex: 1;\n    min-width: 0;\n    outline: none !important;\n  }\n  .es-url:focus-within,\n  .es-type:focus-within {\n    box-shadow: 0 0 0 1px var(--accent);\n  }\n  button.es-url:disabled {\n    opacity: 1;\n  }\n  .es-url small {\n    margin-left: auto;\n    white-space: nowrap;\n    font-size: 11px;\n    opacity: 0.85;\n  }\n  .es-url time {\n    margin-left: 6px;\n  }\n  .es-view:focus {\n    outline: none;\n  }\n  .es-view {\n    background: transparent;\n  }\n  .es-view:fullscreen {\n    background: var(--background);\n  }\n  .es-canvas {\n    padding: 0;\n    position: relative;\n    background: color-mix(in srgb, var(--ink) 2%, transparent);\n  }\n  .es-canvas img {\n    border-radius: 0;\n  }\n  .es-canvas.controlling img {\n    cursor: pointer;\n  }\n  .es-canvas img:focus {\n    outline: none;\n  }\n  .es-canvas[aria-busy='true'] img {\n    cursor: progress;\n  }\n  .es-actions {\n    justify-content: center;\n    flex-wrap: wrap;\n    gap: 8px;\n  }\n  .es-type {\n    background: var(--surface);\n    border-radius: 12px;\n    padding: 5px 6px 5px 14px;\n    gap: 12px;\n    width: min(100%, 560px);\n  }\n  .es-view footer {\n    padding: 10px 12px;\n    gap: 5px;\n  }\n  .es-hand {\n    font-size: 13px;\n    padding: 8px 19px;\n  }\n  .es-actions:empty {\n    display: none;\n  }\n  .es-view footer:has(.es-actions:only-child:empty) {\n    display: none;\n  }\n  @container (max-width:600px) {\n    .es-url time {\n      display: none;\n    }\n    .es-address {\n      padding: 5px 6px;\n      gap: 0;\n    }\n    .es-url {\n      padding: 0 8px;\n      gap: 4px;\n      margin: 0 2px;\n    }\n    .es-top {\n      padding: 4px 5px 0;\n      gap: 2px;\n    }\n    .es-fixes {\n      gap: 0;\n    }\n    .es-tab {\n      flex-shrink: 0;\n    }\n    .es-view .es-tab span {\n      font-size: 12px;\n    }\n  }\n  @container (max-width:410px) {\n    .es-url small {\n      display: none;\n    }\n    .es-view .es-btn {\n      width: 25px;\n    }\n    .es-actions {\n      gap: 3px;\n    }\n    .es-actions button {\n      font-size: 12px;\n      padding: 7px 10px;\n    }\n    .es-view .es-top nav > .es-tab {\n      max-width: calc(100% - 25px);\n    }\n  }\n\n  .es-page:fullscreen {\n    background: var(--background);\n  }\n  .es-task:active {\n    cursor: grabbing;\n  }\n  .es-overview {\n    width: 100%;\n    height: 100%;\n    overflow: auto;\n    container-type: inline-size;\n    background: var(--background);\n  }\n  .es-overview header {\n    display: grid;\n    grid-template-columns: 1fr auto 1fr;\n    position: sticky;\n    top: 0;\n    background: var(--background);\n    z-index: 3;\n    padding: 8px 18px;\n  }\n  .es-overview h2 {\n    font-size: 17px;\n    font-weight: 500;\n    color: var(--sub);\n    margin: 0;\n  }\n  .es-overview header > div {\n    display: flex;\n    align-items: center;\n    gap: 10px;\n    justify-self: end;\n  }\n  .es-overview .es-profile {\n    width: fit-content;\n  }\n  .es-overview .es-create {\n    width: min(460px, 94%);\n    margin: 8px auto;\n  }\n  .es-grid {\n    display: grid;\n    grid-template-columns: repeat(auto-fill, minmax(min(100%, 312px), 1fr));\n    gap: clamp(22px, 2.8cqw, 48px);\n    padding: 24px 5.5% 60px;\n    align-items: start;\n    max-width: 1860px;\n    margin: auto;\n  }\n  .es-card {\n    display: flex;\n    flex-direction: column;\n    align-items: stretch;\n    gap: 10px;\n    text-align: left;\n  }\n  .es-shot {\n    width: 100%;\n    aspect-ratio: var(--es-ratio, 16 / 9);\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    flex-direction: column;\n    gap: 12px;\n    position: relative;\n    background: var(--surface);\n    border-radius: 11px;\n    box-shadow: inset 0 0 0 1px var(--edge);\n    color: var(--sub);\n    overflow: hidden;\n  }\n  .es-shot > span {\n    max-width: 84%;\n    display: -webkit-box;\n    -webkit-box-orient: vertical;\n    -webkit-line-clamp: 2;\n    overflow: hidden;\n    text-align: center;\n    overflow-wrap: anywhere;\n  }\n  .es-shot img {\n    width: 100%;\n    height: 100%;\n    object-fit: cover;\n    object-position: top center;\n    position: absolute;\n    inset: 0;\n  }\n  .es-card[aria-pressed='true'] .es-shot img {\n    object-fit: contain;\n    object-position: center;\n  }\n  .es-shot small {\n    position: absolute;\n    bottom: 6px;\n    left: 8px;\n    color: white;\n    background: #222b;\n    padding: 2px 5px;\n    border-radius: 4px;\n  }\n  .es-card.agent .es-shot:after,\n  .es-card.waiting .es-shot:after {\n    content: '';\n    position: absolute;\n    inset: 0;\n    border-radius: inherit;\n    box-shadow: inset 0 0 22px #238dfeaa;\n    pointer-events: none;\n  }\n  .es-card:hover .es-shot {\n    outline: 2px solid var(--edge);\n    outline-offset: 3px;\n  }\n  .es-card[aria-pressed='true'] .es-shot {\n    outline: 4px solid color-mix(in srgb, var(--ink) 30%, transparent);\n    outline-offset: 3px;\n  }\n  .es-name {\n    padding: 0 10px;\n    gap: 7px;\n    font-size: 15px;\n  }\n  .es-name strong {\n    flex: 1;\n    font-weight: 500;\n  }\n  .es-name > span {\n    max-width: 32%;\n    color: var(--sub);\n  }\n  .es-name small {\n    font-size: 13px;\n    border-radius: 5px;\n    padding: 1px 5px;\n    background: var(--hover);\n    white-space: nowrap;\n  }\n  .agent .es-name small {\n    background: #c6dffb;\n    color: #122a42;\n  }\n  .waiting .es-name small {\n    background: #ffdc08;\n    color: #262100;\n  }\n  .es-add .es-shot {\n    color: color-mix(in srgb, var(--ink) 25%, transparent);\n  }\n  .es-view {\n    position: relative;\n    isolation: isolate;\n    background: var(--background);\n  }\n  .es-view {\n    border-radius: 10px;\n  }\n  /* Let the menu measure the whole viewer, above the address bar. */\n  .es-view .es-top {\n    position: static;\n    z-index: 3;\n  }\n  .es-view .es-address {\n    position: relative;\n    z-index: 2;\n  }\n  .es-aura {\n    position: absolute;\n    inset: 0;\n    border-radius: inherit;\n    z-index: 1;\n    pointer-events: none;\n    overflow: hidden;\n    --fade: 200ms cubic-bezier(0.23, 1, 0.32, 1);\n  }\n  .es-aura::before,\n  .es-aura::after {\n    content: '';\n    position: absolute;\n    inset: 0;\n    border-radius: inherit;\n    opacity: 0;\n    transition: opacity var(--fade);\n    box-shadow: inset 0 0 3px #379cff;\n  }\n  .es-aura::before {\n    --falloff: #0886ffc2, #0886ff42 34%, #0886ff0b 70%, transparent;\n    --span: 28px;\n  }\n  .es-aura::after {\n    --falloff: #0886ffa6, #0886ff7a 16%, #0886ff42 41%, #0886ff19 66%, transparent;\n    --span: min(122px, 14cqw);\n  }\n  .es-aura::before,\n  .es-aura::after {\n    background:\n      linear-gradient(to right, var(--falloff)) left / var(--span) 100% no-repeat,\n      linear-gradient(to left, var(--falloff)) right / var(--span) 100% no-repeat,\n      linear-gradient(to bottom, var(--falloff)) top / 100% var(--span) no-repeat,\n      linear-gradient(to top, var(--falloff)) bottom / 100% var(--span) no-repeat;\n  }\n  .es-running .es-aura::after,\n  .es-delegated .es-aura::before {\n    opacity: 1;\n  }\n  @media (prefers-reduced-motion: reduce) {\n    .es-aura::before,\n    .es-aura::after {\n      transition: none;\n    }\n  }\n  .es-top {\n    height: 39px;\n    padding: 4px 12px 1px 7px;\n    background: none;\n    gap: 5px;\n  }\n  .es-tab {\n    border-radius: 18px;\n    height: 30px;\n    flex-basis: 232px;\n  }\n  .es-tab > button:first-child,\n  .es-top nav > span {\n    font-size: 14px;\n    padding: 4px 10px;\n  }\n  .es-tab .es-btn {\n    border-radius: 50%;\n  }\n  .es-fixes {\n    margin: 0;\n    gap: 9px;\n  }\n  .es-spaces {\n    height: 30px;\n    min-width: 30px;\n    padding: 0 5px;\n    position: relative;\n    border-radius: 50px;\n    border: 3px solid color-mix(in srgb, var(--ink) 20%, transparent);\n    font-weight: 550;\n    font-size: 16px;\n  }\n  .es-spaces:hover {\n    background: var(--hover);\n  }\n  .es-spaces sup {\n    position: absolute;\n    right: -6px;\n    top: -5px;\n    min-width: 14px;\n    height: 14px;\n    line-height: 14px;\n    border-radius: 12px;\n    background: #ffd326;\n    color: #322500;\n    font-size: 10px;\n  }\n  .es-avatar {\n    border: 1px solid var(--edge);\n    background: var(--surface);\n    font-size: 11px;\n    border-radius: 50%;\n    width: 23px;\n    height: 23px;\n    flex: none;\n    margin: 0 3px;\n  }\n  .es-address {\n    height: 39px;\n    padding: 2px 8px 6px;\n    gap: 4px;\n    border: 0;\n  }\n  .es-url {\n    font-size: 14px;\n  }\n  .es-tabmenu .es-list {\n    position: absolute;\n    z-index: 5;\n    top: 39px;\n    left: 6px;\n    width: min(360px, 95%);\n    max-height: calc(100% - 48px);\n    overflow: auto;\n    background: var(--card, var(--background));\n    padding: 5px;\n    border-radius: 13px;\n    box-shadow:\n      0 12px 40px #0004,\n      0 0 0 1px var(--edge);\n  }\n  .es-list button {\n    display: flex;\n    width: 100%;\n    padding: 9px;\n    justify-content: flex-start;\n    text-align: left;\n    border-radius: 8px;\n  }\n  .es-list > small {\n    display: block;\n    padding: 6px 9px;\n  }\n  .es-list button small {\n    margin-left: auto;\n    max-width: 42%;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n  }\n  .es-list button:disabled,\n  .es-tab.current button:disabled {\n    opacity: 1;\n  }\n  .es-list button:enabled:hover {\n    background: var(--hover);\n  }\n  .es-list button span,\n  .es-task strong {\n    white-space: nowrap;\n    text-overflow: ellipsis;\n    overflow: hidden;\n  }\n  .es-private h3 {\n    margin: 12px auto 4px;\n    font-size: 17px;\n    font-weight: 500;\n    max-width: 440px;\n    white-space: normal;\n    overflow-wrap: anywhere;\n  }\n  .es-view footer {\n    position: absolute;\n    bottom: 24px;\n    left: 50%;\n    transform: translateX(-50%);\n    max-width: calc(100% - 18px);\n    width: max-content;\n    z-index: 2;\n    --action-height: 44px;\n    --bar-inset: 10px;\n    --button-radius: 11px;\n    border-radius: calc(var(--bar-inset) + var(--button-radius));\n    background: var(--card, var(--background));\n    box-shadow:\n      0 4px 24px #0002,\n      0 0 0 1px var(--edge);\n    padding: var(--bar-inset);\n  }\n  .es-view footer:has(.es-task) {\n    background: #18181a;\n    box-shadow: none;\n    color: #fafafa;\n    gap: 5px;\n  }\n  .es-view footer:has(.es-task) small {\n    color: #cfd2da;\n  }\n  .es-view footer:has(.es-task) button {\n    padding: 0 11px;\n    height: var(--action-height);\n    background: transparent;\n    box-shadow: none;\n    border-radius: var(--button-radius);\n    color: inherit;\n    font-size: 14px;\n  }\n  .es-view footer:has(.es-task) button:is(:hover, :focus-visible):enabled {\n    background: #ffffff24;\n  }\n  .es-view footer:has(.es-task) .es-terminate {\n    color: #ff735e;\n  }\n  .es-task {\n    cursor: grab;\n    touch-action: none;\n    user-select: none;\n    display: flex;\n    align-items: center;\n    gap: 12px;\n    text-align: left;\n    padding: 0 8px;\n    min-width: 0;\n  }\n  .es-task > span {\n    display: grid;\n    gap: 2px;\n    min-width: 0;\n  }\n  .es-task strong {\n    color: inherit;\n    display: block;\n    max-width: min(225px, 34cqw);\n    font-size: 16px;\n    font-weight: 500;\n  }\n  .es-view footer .es-task span small {\n    font-size: 14px;\n    color: #60acff;\n  }\n  @container (max-width:500px) {\n    .es-overview header {\n      padding: 7px;\n    }\n    .es-grid {\n      grid-template-columns: 1fr 1fr;\n      gap: 21px 14px;\n      padding: 16px;\n    }\n    .es-name {\n      padding: 0;\n      font-size: 12px;\n      gap: 4px;\n    }\n    .es-name small {\n      font-size: 11px;\n    }\n    .es-name > span {\n      display: none;\n    }\n    .es-address .es-url small {\n      display: none;\n    }\n    .es-task strong {\n      font-size: 14px;\n    }\n    .es-view footer {\n      bottom: 8px;\n    }\n    .es-task {\n      padding: 0;\n      gap: 4px;\n    }\n    .es-task svg {\n      display: none;\n    }\n  }\n  @media (prefers-reduced-motion: reduce) {\n    * {\n      animation: none !important;\n      transition: none !important;\n    }\n  }\n}\n@keyframes es-spin {\n  to {\n    transform: rotate(360deg);\n  }\n}\n.ego-spaces-v2 {\n  .es-view footer .es-actions {\n    flex-wrap: nowrap;\n    max-width: 100%;\n    gap: 6px;\n  }\n  .es-view footer .es-task {\n    flex: 1 1 auto;\n    min-width: 0;\n  }\n  .es-view footer .es-task > span {\n    height: var(--action-height);\n    align-content: center;\n  }\n  .es-view footer .es-task small {\n    text-overflow: ellipsis;\n    overflow: hidden;\n    white-space: nowrap;\n  }\n  .es-view footer .es-actions button {\n    white-space: nowrap;\n    flex: none;\n  }\n  @container (max-width:410px) {\n    .es-view footer:has(.es-task) button {\n      font-size: 13px;\n      padding: 0 8px;\n    }\n    .es-view footer {\n      --action-height: 40px;\n      --bar-inset: 7px;\n      --button-radius: 9px;\n    }\n  }\n  .es-page {\n    position: relative;\n    isolation: isolate;\n  }\n  .es-overview {\n    position: absolute;\n    inset: 0;\n    animation: es-grid-enter 200ms ease-out both;\n  }\n  .es-view {\n    position: absolute;\n    inset: 0;\n    transform-origin: 0 0;\n    background: var(--background);\n    z-index: 1;\n  }\n  .es-browsing .es-view {\n    visibility: hidden;\n    pointer-events: none;\n  }\n  .es-canvas .es-ime {\n    position: absolute;\n    opacity: 0;\n    resize: none;\n    width: 1px;\n    height: 1px;\n    min-height: 0;\n    min-width: 0;\n    pointer-events: none;\n    padding: 0;\n    border: none;\n  }\n  .es-stage {\n    display: flex;\n    flex: 1;\n    min-height: 0;\n    min-width: 0;\n    overflow: hidden;\n    flex-direction: column;\n  }\n  .es-tile {\n    position: relative;\n    min-width: 0;\n  }\n  .es-tile .es-card {\n    width: 100%;\n    min-width: 0;\n  }\n  .es-shot .es-count {\n    position: absolute;\n    bottom: 9px;\n    right: 9px;\n    padding: 3px 8px;\n    border-radius: 9px;\n    font-size: 11px;\n    line-height: 16px;\n    color: var(--ink);\n    background: color-mix(in srgb, var(--background) 91%, transparent);\n    box-shadow: 0 0 0 1px var(--edge);\n  }\n  .es-tile .es-end {\n    position: absolute;\n    top: 8px;\n    right: 8px;\n    border-radius: 50%;\n    width: 26px;\n    height: 26px;\n    display: grid;\n    place-items: center;\n    background: var(--background);\n    color: var(--ink);\n    box-shadow: 0 1px 5px var(--edge);\n    opacity: 0;\n  }\n  .es-tile:is(:hover, :focus-within) .es-end {\n    opacity: 1;\n  }\n  .es-end:hover {\n    background: var(--hover);\n  }\n  @media (hover: none) {\n    .es-tile .es-end {\n      opacity: 1;\n    }\n  }\n  .es-feedback {\n    text-align: center;\n    color: var(--sub);\n    font-size: 13px;\n  }\n  .es-tile > .es-profile {\n    position: absolute;\n    bottom: 9px;\n    right: 9px;\n    max-width: 75%;\n    height: 25px;\n    font-size: 12px;\n    padding: 0 8px;\n    border-radius: 14px;\n    background: color-mix(in srgb, var(--ink) 5%, transparent);\n  }\n  .es-tile .es-options {\n    position: absolute;\n    top: 8px;\n    right: 8px;\n    display: grid;\n    place-items: center;\n    width: 30px;\n    height: 30px;\n    border-radius: 50%;\n    color: var(--sub);\n  }\n  .es-tile .es-options:is(:hover, :focus-visible, [aria-expanded='true']) {\n    background: var(--hover);\n    color: var(--ink);\n  }\n  .es-choice {\n    font: inherit;\n    color: var(--ink);\n    background: var(--background);\n    padding: 6px 8px;\n    border-radius: 7px;\n  }\n  .es-create > div {\n    flex-wrap: wrap;\n  }\n  .es-tab .es-btn {\n    flex-shrink: 0;\n  }\n  .es-card:active {\n    transform: scale(0.985);\n  }\n  @media (prefers-reduced-motion: reduce) {\n    .es-overview,\n    .es-card {\n      animation: none;\n      transition: none;\n    }\n    .es-card:active {\n      transform: none;\n    }\n  }\n}\n@keyframes es-grid-enter {\n  from {\n    opacity: 0;\n  }\n  to {\n    opacity: 1;\n  }\n}\n";
+var panel_default = ".ego-spaces-v2 {\n  --ink: var(--ui-text-primary, var(--foreground));\n  --sub: var(--ui-text-secondary, var(--muted-foreground));\n  --edge: color-mix(in srgb, var(--ink) 11%, transparent);\n  --hover: color-mix(in srgb, var(--ink) 7%, transparent);\n  --surface: color-mix(in srgb, var(--ink) 4%, transparent);\n  --blue: var(--ui-info, var(--ui-accent));\n  --accent: var(--ui-accent, var(--accent));\n  height: 100%;\n  min-height: 0;\n  min-width: 0;\n  color: var(--ink);\n  font-family: inherit;\n  font-size: 13px;\n  line-height: 1.45;\n  overflow: hidden;\n  * {\n    box-sizing: border-box;\n  }\n  button,\n  input,\n  select {\n    font: inherit;\n    color: inherit;\n    min-width: 0;\n    border: none;\n    background: none;\n    padding: 0;\n    letter-spacing: inherit;\n  }\n  button,\n  select {\n    cursor: pointer;\n  }\n  button {\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    gap: 6px;\n    transition:\n      background-color 0.13s,\n      box-shadow 0.13s,\n      color 0.13s;\n  }\n  button:disabled,\n  select:disabled {\n    opacity: 0.58;\n    cursor: default;\n  }\n  button:focus-visible,\n  input:focus-visible,\n  label:focus-within {\n    outline: 2px solid var(--accent);\n    outline-offset: 1px;\n  }\n  svg {\n    flex-shrink: 0;\n    display: block;\n  }\n  h2,\n  h3,\n  p,\n  ul {\n    margin: 0;\n    padding: 0;\n  }\n  h2,\n  h3,\n  strong,\n  b {\n    font-weight: 560;\n    color: var(--ink);\n    line-height: 1.4;\n  }\n  h2 {\n    font-size: 15px;\n    letter-spacing: -0.3px;\n  }\n  h3 {\n    font-size: 14px;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n    min-width: 0;\n  }\n  small,\n  .es-count {\n    font-size: 12px;\n    color: var(--sub);\n    font-variant-numeric: tabular-nums;\n  }\n  .es-root,\n  .es-page,\n  .es-rail,\n  .es-view {\n    display: flex;\n    min-height: 0;\n    min-width: 0;\n    height: 100%;\n    overflow: hidden;\n  }\n  .es-root {\n    width: 100%;\n  }\n  .es-page {\n    width: 100%;\n    flex: 1;\n  }\n  .es-view,\n  .es-rail {\n    flex-direction: column;\n    flex: 1;\n    container-type: inline-size;\n  }\n  header,\n  .es-tools,\n  .es-step,\n  .es-info,\n  .es-name,\n  .es-create > div,\n  .es-profile,\n  .es-alert {\n    display: flex;\n    align-items: center;\n    min-width: 0;\n  }\n  header {\n    padding: 10px 13px;\n    gap: 6px;\n    flex: none;\n    min-height: 50px;\n  }\n  header small {\n    white-space: nowrap;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    max-width: 22%;\n  }\n  .es-rail header {\n    padding: 13px 13px 8px 17px;\n    gap: 5px;\n  }\n  .es-rail header h2 {\n    margin: 0 2px 0 4px;\n  }\n  .es-count {\n    font-size: 13px;\n  }\n  .es-fill {\n    flex: 1;\n  }\n  .es-btn {\n    height: 29px;\n    width: 29px;\n    flex-shrink: 0;\n    color: var(--sub);\n    border-radius: 8px;\n  }\n  .es-btn:hover:enabled,\n  .es-profile:hover,\n  .es-secondary:hover:enabled,\n  .es-symbol {\n    background: var(--hover);\n    color: var(--ink);\n  }\n  .es-btn:active:enabled {\n    transform: scale(0.95);\n  }\n  .es-tools {\n    justify-content: space-between;\n    padding: 0 16px 8px;\n    flex: none;\n    font-size: 12px;\n    color: var(--sub);\n  }\n  .es-profile {\n    position: relative;\n    gap: 6px;\n    max-width: 80%;\n    padding: 5px 7px;\n    border-radius: 7px;\n    color: var(--sub);\n    background: var(--surface);\n    cursor: pointer;\n  }\n  .es-profile span,\n  .es-name strong,\n  .es-name span,\n  .es-info span,\n  .es-caption > small,\n  nav button span {\n    white-space: nowrap;\n    overflow: hidden;\n    text-overflow: ellipsis;\n  }\n  .es-profile select {\n    position: absolute;\n    inset: 0;\n    width: 100%;\n    height: 100%;\n    opacity: 0;\n  }\n  .es-profile option {\n    background: var(--background);\n    color: var(--ink);\n  }\n  .es-symbol {\n    display: inline-grid;\n    place-items: center;\n    flex: none;\n    width: 33px;\n    height: 33px;\n    border-radius: 10px;\n    color: var(--sub);\n  }\n  .es-empty,\n  .es-private {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    flex-direction: column;\n    gap: 10px;\n    text-align: center;\n    padding: 24px;\n    flex: 1;\n    min-height: 0;\n    overflow: auto;\n    color: var(--sub);\n    overflow-wrap: anywhere;\n  }\n  .es-empty svg {\n    opacity: 0.7;\n  }\n  .es-empty small {\n    max-width: 26em;\n  }\n  .es-empty button,\n  .es-private button {\n    margin-top: 8px;\n  }\n  .es-private {\n    display: grid;\n    place-items: center;\n    grid-template-columns: minmax(0, 1fr);\n  }\n  .es-private > div {\n    max-width: 340px;\n    width: 100%;\n  }\n  .es-private h2 {\n    margin: 12px 0 4px;\n    font-size: 18px;\n  }\n  .es-private .es-symbol {\n    height: 46px;\n    width: 46px;\n    border-radius: 15px;\n  }\n  .es-private ul {\n    margin: 20px 0 14px;\n  }\n  .es-private li {\n    display: flex;\n    gap: 10px;\n    text-align: left;\n    color: var(--ink);\n    padding: 10px;\n    align-items: center;\n    background: var(--surface);\n    margin: 4px 0;\n    border-radius: 9px;\n  }\n  .es-private p {\n    margin: 10px 0;\n  }\n  .es-view:fullscreen {\n    background: var(--background);\n    width: 100%;\n    height: 100%;\n    color: var(--ink);\n  }\n  .es-view header {\n    border-bottom: 1px solid var(--edge);\n    gap: 4px;\n  }\n  .es-view header h3 {\n    margin: 0 5px;\n  }\n  .es-step {\n    gap: 1px;\n    flex: none;\n  }\n  .es-step small {\n    max-width: none;\n  }\n  .es-info {\n    justify-content: space-between;\n    gap: 10px;\n    font-size: 11.5px;\n    color: var(--sub);\n    padding: 8px 15px;\n    flex: none;\n    font-variant-numeric: tabular-nums;\n  }\n  .es-info span + span {\n    flex-shrink: 0;\n  }\n  nav {\n    display: flex;\n    flex: none;\n    gap: 5px;\n    padding: 8px 12px 1px;\n    overflow: auto;\n    scrollbar-width: thin;\n  }\n  nav button {\n    max-width: 190px;\n    flex: none;\n    padding: 6px 10px;\n    color: var(--sub);\n    border-radius: 8px;\n    font-size: 12px;\n  }\n  nav button:hover,\n  nav button[aria-pressed='true'] {\n    color: var(--ink);\n    background: var(--hover);\n  }\n  .es-canvas {\n    flex: 1;\n    min-height: 0;\n    display: flex;\n    overflow: auto;\n    overscroll-behavior: contain;\n    padding: 4px 14px 0;\n  }\n  .es-canvas img {\n    display: block;\n    width: 100%;\n    height: 100%;\n    object-fit: contain;\n    cursor: zoom-in;\n    border-radius: 8px;\n    margin: auto;\n  }\n  .es-canvas.zoom img {\n    width: auto;\n    height: auto;\n    max-width: none;\n    max-height: none;\n    cursor: zoom-out;\n    flex: none;\n  }\n  footer {\n    display: flex;\n    align-items: center;\n    flex-direction: column;\n    gap: 10px;\n    flex: none;\n    padding: 12px 16px 17px;\n    text-align: center;\n    max-height: 66%;\n    overflow: auto;\n  }\n  footer:empty {\n    display: none;\n  }\n  .es-hand,\n  .es-secondary,\n  .es-primary {\n    padding: 7px 14px;\n    border-radius: 9px;\n    font-weight: 520;\n  }\n  .es-hand {\n    background: var(--ink);\n    color: var(--background);\n    border-radius: 22px;\n    padding: 9px 23px;\n    font-size: 14px;\n    box-shadow: 0 2px 10px var(--edge);\n  }\n  .es-secondary {\n    background: var(--surface);\n  }\n  .es-primary {\n    background: var(--ink);\n    color: var(--background);\n  }\n  .es-hand:hover,\n  .es-primary:hover {\n    opacity: 0.87;\n  }\n  .es-create {\n    padding: 13px 15px;\n    background: var(--surface);\n    border: 1px solid var(--edge);\n    border-radius: 13px;\n    width: min(100%, 400px);\n    text-align: left;\n    overflow-wrap: anywhere;\n  }\n  .es-create {\n    width: auto;\n    margin: 3px 13px 10px;\n    padding: 10px;\n    flex: none;\n  }\n  .es-create input {\n    display: block;\n    width: 100%;\n    background: var(--background);\n    border-radius: 7px;\n    padding: 7px 10px;\n    margin-bottom: 9px;\n  }\n  .es-create > div {\n    gap: 8px;\n    font-size: 12px;\n  }\n  .es-create label {\n    flex: 1;\n  }\n  .es-create .es-primary {\n    padding: 5px 10px;\n  }\n  .es-create small {\n    display: block;\n    margin-top: 8px;\n  }\n  .es-alert {\n    overflow-wrap: anywhere;\n    margin: 5px 14px 10px;\n    padding: 9px 10px;\n    border-radius: 9px;\n    background: var(--hover);\n    color: var(--sub);\n    font-size: 12px;\n    gap: 6px;\n    justify-content: space-between;\n  }\n  .es-alert button {\n    flex: none;\n    color: var(--ink);\n  }\n  @container (max-width:480px) {\n    .es-step,\n    .es-view header > small {\n      display: none;\n    }\n    .es-view header {\n      padding: 6px;\n      gap: 1px;\n    }\n    .es-info {\n      padding: 6px 9px;\n    }\n    .es-canvas {\n      padding: 4px 6px;\n    }\n    .es-private {\n      padding: 16px;\n    }\n  }\n\n  .es-top,\n  .es-fixes,\n  .es-address,\n  .es-url,\n  .es-actions,\n  .es-tab,\n  .es-type {\n    display: flex;\n    align-items: center;\n    gap: 5px;\n    min-width: 0;\n  }\n  .es-top {\n    padding: 6px 9px 0;\n    flex: none;\n    background: var(--surface);\n    gap: 8px;\n  }\n  .es-fixes {\n    flex: none;\n    margin-bottom: 4px;\n    gap: 2px;\n  }\n  .es-top nav {\n    display: flex;\n    flex: 1;\n    gap: 4px;\n    padding: 0;\n    align-items: center;\n    min-width: 0;\n    overflow: auto;\n    scrollbar-width: none;\n  }\n  .es-tab {\n    height: 34px;\n    max-width: min(232px, 85%);\n    min-width: min(128px, 75%);\n    flex: 0 1 192px;\n    color: var(--sub);\n    border-radius: 10px 10px 0 0;\n    position: relative;\n  }\n  .es-tab.current,\n  .es-tab:hover {\n    background: var(--hover);\n    color: var(--ink);\n  }\n  .es-tab > button:first-child,\n  .es-top nav > span {\n    justify-content: flex-start;\n    flex: 1;\n    max-width: 100%;\n    min-width: 0;\n    padding: 6px 12px;\n    gap: 8px;\n    font-size: 12px;\n  }\n  .es-top nav > span {\n    max-width: min(225px, 100%);\n  }\n  .es-tab > button:first-child:hover,\n  .es-tab > button:first-child[aria-pressed='true'] {\n    background: none;\n    color: inherit;\n  }\n  .es-tab span,\n  .es-url span {\n    white-space: nowrap;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    min-width: 0;\n  }\n  .es-tab .es-btn {\n    width: 24px;\n    height: 24px;\n    margin-right: 5px;\n    padding: 0;\n  }\n  .es-address {\n    flex: none;\n    padding: 6px 10px 7px;\n    border-bottom: 1px solid var(--edge);\n    gap: 3px;\n  }\n  .es-url {\n    background: var(--surface);\n    border-radius: 16px;\n    flex: 1;\n    justify-content: flex-start;\n    gap: 9px;\n    height: 30px;\n    color: var(--sub);\n    padding: 0 12px;\n    margin: 0 4px;\n    font-size: 12px;\n    overflow: hidden;\n  }\n  .es-url input,\n  .es-type input {\n    flex: 1;\n    min-width: 0;\n    outline: none !important;\n  }\n  .es-url:focus-within,\n  .es-type:focus-within {\n    box-shadow: 0 0 0 1px var(--accent);\n  }\n  button.es-url:disabled {\n    opacity: 1;\n  }\n  .es-url small {\n    margin-left: auto;\n    white-space: nowrap;\n    font-size: 11px;\n    opacity: 0.85;\n  }\n  .es-url time {\n    margin-left: 6px;\n  }\n  .es-view:focus {\n    outline: none;\n  }\n  .es-view {\n    background: transparent;\n  }\n  .es-view:fullscreen {\n    background: var(--background);\n  }\n  .es-canvas {\n    padding: 0;\n    position: relative;\n    background: color-mix(in srgb, var(--ink) 2%, transparent);\n  }\n  .es-canvas img {\n    border-radius: 0;\n  }\n  .es-canvas.controlling img {\n    cursor: pointer;\n  }\n  .es-canvas img:focus {\n    outline: none;\n  }\n  .es-canvas[aria-busy='true'] img {\n    cursor: progress;\n  }\n  .es-actions {\n    justify-content: center;\n    flex-wrap: wrap;\n    gap: 8px;\n  }\n  .es-type {\n    background: var(--surface);\n    border-radius: 12px;\n    padding: 5px 6px 5px 14px;\n    gap: 12px;\n    width: min(100%, 560px);\n  }\n  .es-view footer {\n    padding: 10px 12px;\n    gap: 5px;\n  }\n  .es-hand {\n    font-size: 13px;\n    padding: 8px 19px;\n  }\n  .es-actions:empty {\n    display: none;\n  }\n  .es-view footer:has(.es-actions:only-child:empty) {\n    display: none;\n  }\n  @container (max-width:600px) {\n    .es-url time {\n      display: none;\n    }\n    .es-address {\n      padding: 5px 6px;\n      gap: 0;\n    }\n    .es-url {\n      padding: 0 8px;\n      gap: 4px;\n      margin: 0 2px;\n    }\n    .es-top {\n      padding: 4px 5px 0;\n      gap: 2px;\n    }\n    .es-fixes {\n      gap: 0;\n    }\n    .es-tab {\n      flex-shrink: 0;\n    }\n    .es-view .es-tab span {\n      font-size: 12px;\n    }\n  }\n  @container (max-width:410px) {\n    .es-url small {\n      display: none;\n    }\n    .es-view .es-btn {\n      width: 25px;\n    }\n    .es-actions {\n      gap: 3px;\n    }\n    .es-actions button {\n      font-size: 12px;\n      padding: 7px 10px;\n    }\n    .es-view .es-top nav > .es-tab {\n      max-width: calc(100% - 25px);\n    }\n  }\n\n  .es-page:fullscreen {\n    background: var(--background);\n  }\n  .es-task:active {\n    cursor: grabbing;\n  }\n  .es-overview {\n    width: 100%;\n    height: 100%;\n    overflow: auto;\n    container-type: inline-size;\n    background: var(--background);\n  }\n  .es-overview header {\n    display: grid;\n    grid-template-columns: 1fr auto 1fr;\n    position: sticky;\n    top: 0;\n    background: var(--background);\n    z-index: 3;\n    padding: 8px 18px;\n  }\n  .es-overview .es-total {\n    grid-column: 2;\n    font-family: inherit;\n    font-size: 15px;\n    line-height: 22px;\n    font-weight: 500;\n    font-variant-numeric: tabular-nums;\n    letter-spacing: normal;\n    color: var(--sub);\n    white-space: nowrap;\n  }\n  .es-overview .es-overview-actions {\n    grid-column: 3;\n    display: flex;\n    align-items: center;\n    justify-self: end;\n  }\n  .es-overview .es-profile {\n    width: fit-content;\n  }\n  .es-overview .es-create {\n    width: min(460px, 94%);\n    margin: 8px auto;\n  }\n  .es-grid {\n    display: grid;\n    grid-template-columns: repeat(auto-fill, minmax(min(100%, 312px), 1fr));\n    gap: clamp(22px, 2.8cqw, 48px);\n    padding: 24px 5.5% 60px;\n    align-items: start;\n    max-width: 1860px;\n    margin: auto;\n  }\n  .es-card {\n    display: flex;\n    flex-direction: column;\n    align-items: stretch;\n    gap: 10px;\n    text-align: left;\n  }\n  .es-shot {\n    width: 100%;\n    aspect-ratio: var(--es-ratio, 16 / 9);\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    flex-direction: column;\n    gap: 12px;\n    position: relative;\n    background: var(--surface);\n    border-radius: 11px;\n    box-shadow: inset 0 0 0 1px var(--edge);\n    color: var(--sub);\n    overflow: hidden;\n  }\n  .es-shot > span {\n    max-width: 84%;\n    display: -webkit-box;\n    -webkit-box-orient: vertical;\n    -webkit-line-clamp: 2;\n    overflow: hidden;\n    text-align: center;\n    overflow-wrap: anywhere;\n  }\n  .es-shot img {\n    width: 100%;\n    height: 100%;\n    object-fit: cover;\n    object-position: top center;\n    position: absolute;\n    inset: 0;\n  }\n  .es-card[aria-pressed='true'] .es-shot img {\n    object-fit: contain;\n    object-position: center;\n  }\n  .es-shot small {\n    position: absolute;\n    bottom: 6px;\n    left: 8px;\n    color: white;\n    background: #222b;\n    padding: 2px 5px;\n    border-radius: 4px;\n  }\n  .es-card.agent .es-shot:after,\n  .es-card.waiting .es-shot:after {\n    content: '';\n    position: absolute;\n    inset: 0;\n    border-radius: inherit;\n    box-shadow: inset 0 0 22px #238dfeaa;\n    pointer-events: none;\n  }\n  .es-card:hover .es-shot {\n    outline: 2px solid var(--edge);\n    outline-offset: 3px;\n  }\n  .es-card[aria-pressed='true'] .es-shot {\n    outline: 4px solid color-mix(in srgb, var(--ink) 30%, transparent);\n    outline-offset: 3px;\n  }\n  .es-name {\n    padding: 0 10px;\n    gap: 7px;\n    font-size: 15px;\n  }\n  .es-name strong {\n    flex: 1;\n    font-weight: 500;\n  }\n  .es-name > span {\n    max-width: 32%;\n    color: var(--sub);\n  }\n  .es-name small {\n    font-size: 13px;\n    border-radius: 5px;\n    padding: 1px 5px;\n    background: var(--hover);\n    white-space: nowrap;\n  }\n  .agent .es-name small {\n    background: #c6dffb;\n    color: #122a42;\n  }\n  .waiting .es-name small {\n    background: #ffdc08;\n    color: #262100;\n  }\n  .es-add .es-shot {\n    color: color-mix(in srgb, var(--ink) 25%, transparent);\n  }\n  .es-view {\n    position: relative;\n    isolation: isolate;\n    background: var(--background);\n  }\n  .es-view {\n    border-radius: 10px;\n  }\n  /* Let the menu measure the whole viewer, above the address bar. */\n  .es-view .es-top {\n    position: static;\n    z-index: 3;\n  }\n  .es-view .es-address {\n    position: relative;\n    z-index: 2;\n  }\n  .es-aura {\n    position: absolute;\n    inset: 0;\n    border-radius: inherit;\n    z-index: 1;\n    pointer-events: none;\n    overflow: hidden;\n    --fade: 200ms cubic-bezier(0.23, 1, 0.32, 1);\n  }\n  .es-aura::before,\n  .es-aura::after {\n    content: '';\n    position: absolute;\n    inset: 0;\n    border-radius: inherit;\n    opacity: 0;\n    transition: opacity var(--fade);\n    box-shadow: inset 0 0 3px #379cff;\n  }\n  .es-aura::before {\n    --falloff: #0886ffc2, #0886ff42 34%, #0886ff0b 70%, transparent;\n    --span: 28px;\n  }\n  .es-aura::after {\n    --falloff: #0886ffa6, #0886ff7a 16%, #0886ff42 41%, #0886ff19 66%, transparent;\n    --span: min(122px, 14cqw);\n  }\n  .es-aura::before,\n  .es-aura::after {\n    background:\n      linear-gradient(to right, var(--falloff)) left / var(--span) 100% no-repeat,\n      linear-gradient(to left, var(--falloff)) right / var(--span) 100% no-repeat,\n      linear-gradient(to bottom, var(--falloff)) top / 100% var(--span) no-repeat,\n      linear-gradient(to top, var(--falloff)) bottom / 100% var(--span) no-repeat;\n  }\n  .es-running .es-aura::after,\n  .es-delegated .es-aura::before {\n    opacity: 1;\n  }\n  @media (prefers-reduced-motion: reduce) {\n    .es-aura::before,\n    .es-aura::after {\n      transition: none;\n    }\n  }\n  .es-top {\n    height: 39px;\n    padding: 4px 12px 1px 7px;\n    background: none;\n    gap: 5px;\n  }\n  .es-tab {\n    border-radius: 18px;\n    height: 30px;\n    flex-basis: 232px;\n  }\n  .es-tab > button:first-child,\n  .es-top nav > span {\n    font-size: 14px;\n    padding: 4px 10px;\n  }\n  .es-tab .es-btn {\n    border-radius: 50%;\n  }\n  .es-fixes {\n    margin: 0;\n    gap: 9px;\n  }\n  .es-spaces {\n    height: 30px;\n    min-width: 30px;\n    padding: 0 5px;\n    position: relative;\n    border-radius: 50px;\n    border: 3px solid color-mix(in srgb, var(--ink) 20%, transparent);\n    font-weight: 550;\n    font-size: 16px;\n  }\n  .es-activity {\n    position: absolute;\n    inset: -3px;\n    border-radius: inherit;\n    padding: 3px;\n    pointer-events: none;\n    overflow: hidden;\n    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);\n    mask-composite: exclude;\n  }\n  .es-activity::before {\n    content: '';\n    position: absolute;\n    inset: -50%;\n    background: conic-gradient(transparent 15%, rgb(255 255 255 / 15%) 92%, transparent);\n    animation: es-space-orbit 2s linear infinite;\n  }\n  @media (prefers-reduced-motion: reduce) {\n    .es-activity::before { animation: none; }\n  }\n  .es-spaces:hover {\n    background: var(--hover);\n  }\n  .es-spaces sup {\n    position: absolute;\n    right: -6px;\n    top: -5px;\n    min-width: 14px;\n    height: 14px;\n    line-height: 14px;\n    border-radius: 12px;\n    background: #ffd326;\n    color: #322500;\n    font-size: 10px;\n  }\n  .es-avatar {\n    border: 1px solid var(--edge);\n    background: var(--surface);\n    font-size: 11px;\n    border-radius: 50%;\n    width: 23px;\n    height: 23px;\n    flex: none;\n    margin: 0 3px;\n  }\n  .es-address {\n    height: 39px;\n    padding: 2px 8px 6px;\n    gap: 4px;\n    border: 0;\n  }\n  .es-url {\n    font-size: 14px;\n  }\n  .es-tabmenu .es-list {\n    position: absolute;\n    z-index: 5;\n    top: 39px;\n    left: 6px;\n    width: min(360px, 95%);\n    max-height: calc(100% - 48px);\n    overflow: auto;\n    background: var(--card, var(--background));\n    padding: 5px;\n    border-radius: 13px;\n    box-shadow:\n      0 12px 40px #0004,\n      0 0 0 1px var(--edge);\n  }\n  .es-list button {\n    display: flex;\n    width: 100%;\n    padding: 9px;\n    justify-content: flex-start;\n    text-align: left;\n    border-radius: 8px;\n  }\n  .es-list > small {\n    display: block;\n    padding: 6px 9px;\n  }\n  .es-list button small {\n    margin-left: auto;\n    max-width: 42%;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n  }\n  .es-list button:disabled,\n  .es-tab.current button:disabled {\n    opacity: 1;\n  }\n  .es-list button:enabled:hover {\n    background: var(--hover);\n  }\n  .es-list button span,\n  .es-task strong {\n    white-space: nowrap;\n    text-overflow: ellipsis;\n    overflow: hidden;\n  }\n  .es-private h3 {\n    margin: 12px auto 4px;\n    font-size: 17px;\n    font-weight: 500;\n    max-width: 440px;\n    white-space: normal;\n    overflow-wrap: anywhere;\n  }\n  .es-view footer {\n    position: absolute;\n    bottom: 24px;\n    left: 50%;\n    transform: translateX(-50%);\n    max-width: calc(100% - 18px);\n    width: max-content;\n    z-index: 2;\n    --action-height: 44px;\n    --bar-inset: 10px;\n    --button-radius: 11px;\n    border-radius: calc(var(--bar-inset) + var(--button-radius));\n    background: var(--card, var(--background));\n    box-shadow:\n      0 4px 24px #0002,\n      0 0 0 1px var(--edge);\n    padding: var(--bar-inset);\n  }\n  .es-view footer:has(.es-task) {\n    background: #18181a;\n    box-shadow: none;\n    color: #fafafa;\n    gap: 5px;\n  }\n  .es-view footer:has(.es-task) small {\n    color: #cfd2da;\n  }\n  .es-view footer:has(.es-task) button {\n    padding: 0 11px;\n    height: var(--action-height);\n    background: transparent;\n    box-shadow: none;\n    border-radius: var(--button-radius);\n    color: inherit;\n    font-size: 14px;\n  }\n  .es-view footer:has(.es-task) button:is(:hover, :focus-visible):enabled {\n    background: #ffffff24;\n  }\n  .es-view footer:has(.es-task) .es-terminate {\n    color: #ff735e;\n  }\n  .es-task {\n    cursor: grab;\n    touch-action: none;\n    user-select: none;\n    display: flex;\n    align-items: center;\n    gap: 12px;\n    text-align: left;\n    padding: 0 8px;\n    min-width: 0;\n  }\n  .es-task > span {\n    display: grid;\n    gap: 2px;\n    min-width: 0;\n  }\n  .es-task strong {\n    color: inherit;\n    display: block;\n    max-width: min(225px, 34cqw);\n    font-size: 16px;\n    font-weight: 500;\n  }\n  .es-view footer .es-task span small {\n    font-size: 14px;\n    color: #60acff;\n  }\n  @container (max-width:500px) {\n    .es-overview header {\n      padding: 7px;\n    }\n    .es-grid {\n      grid-template-columns: 1fr 1fr;\n      gap: 21px 14px;\n      padding: 16px;\n    }\n    .es-name {\n      padding: 0;\n      font-size: 12px;\n      gap: 4px;\n    }\n    .es-name small {\n      font-size: 11px;\n    }\n    .es-name > span {\n      display: none;\n    }\n    .es-address .es-url small {\n      display: none;\n    }\n    .es-task strong {\n      font-size: 14px;\n    }\n    .es-view footer {\n      bottom: 8px;\n    }\n    .es-task {\n      padding: 0;\n      gap: 4px;\n    }\n    .es-task svg {\n      display: none;\n    }\n  }\n  @media (prefers-reduced-motion: reduce) {\n    * {\n      animation: none !important;\n      transition: none !important;\n    }\n  }\n}\n.ego-spaces-v2 {\n  .es-view footer .es-actions {\n    flex-wrap: nowrap;\n    max-width: 100%;\n    gap: 6px;\n  }\n  .es-view footer .es-task {\n    flex: 1 1 auto;\n    min-width: 0;\n  }\n  .es-view footer .es-task > span {\n    height: var(--action-height);\n    align-content: center;\n  }\n  .es-view footer .es-task small {\n    text-overflow: ellipsis;\n    overflow: hidden;\n    white-space: nowrap;\n  }\n  .es-view footer .es-actions button {\n    white-space: nowrap;\n    flex: none;\n  }\n  @container (max-width:410px) {\n    .es-view footer:has(.es-task) button {\n      font-size: 13px;\n      padding: 0 8px;\n    }\n    .es-view footer {\n      --action-height: 40px;\n      --bar-inset: 7px;\n      --button-radius: 9px;\n    }\n  }\n  .es-page {\n    position: relative;\n    isolation: isolate;\n  }\n  .es-overview {\n    position: absolute;\n    inset: 0;\n  }\n  .es-view {\n    position: absolute;\n    inset: 0;\n    transform-origin: 0 0;\n    background: var(--background);\n    z-index: 1;\n  }\n  .es-browsing .es-view {\n    visibility: hidden;\n    pointer-events: none;\n  }\n  .es-canvas .es-ime {\n    position: absolute;\n    opacity: 0;\n    resize: none;\n    width: 1px;\n    height: 1px;\n    min-height: 0;\n    min-width: 0;\n    pointer-events: none;\n    padding: 0;\n    border: none;\n  }\n  .es-stage {\n    display: flex;\n    flex: 1;\n    min-height: 0;\n    min-width: 0;\n    overflow: hidden;\n    flex-direction: column;\n  }\n  .es-tile {\n    position: relative;\n    min-width: 0;\n  }\n  .es-tile .es-card {\n    width: 100%;\n    min-width: 0;\n  }\n  .es-shot .es-count {\n    position: absolute;\n    bottom: 9px;\n    right: 9px;\n    padding: 3px 8px;\n    border-radius: 9px;\n    font-size: 11px;\n    line-height: 16px;\n    color: var(--ink);\n    background: color-mix(in srgb, var(--background) 91%, transparent);\n    box-shadow: 0 0 0 1px var(--edge);\n  }\n  .es-tile .es-end {\n    position: absolute;\n    top: 8px;\n    right: 8px;\n    border-radius: 50%;\n    width: 26px;\n    height: 26px;\n    display: grid;\n    place-items: center;\n    background: var(--background);\n    color: var(--ink);\n    box-shadow: 0 1px 5px var(--edge);\n    opacity: 0;\n  }\n  .es-tile:is(:hover, :focus-within) .es-end {\n    opacity: 1;\n  }\n  .es-end:hover {\n    background: var(--hover);\n  }\n  @media (hover: none) {\n    .es-tile .es-end {\n      opacity: 1;\n    }\n  }\n  .es-feedback {\n    text-align: center;\n    color: var(--sub);\n    font-size: 13px;\n  }\n  .es-tile > .es-profile {\n    position: absolute;\n    bottom: 9px;\n    right: 9px;\n    max-width: 75%;\n    height: 25px;\n    font-size: 12px;\n    padding: 0 8px;\n    border-radius: 14px;\n    background: color-mix(in srgb, var(--ink) 5%, transparent);\n  }\n  .es-tile .es-options {\n    position: absolute;\n    top: 8px;\n    right: 8px;\n    display: grid;\n    place-items: center;\n    width: 30px;\n    height: 30px;\n    border-radius: 50%;\n    color: var(--sub);\n  }\n  .es-tile .es-options:is(:hover, :focus-visible, [aria-expanded='true']) {\n    background: var(--hover);\n    color: var(--ink);\n  }\n  .es-choice {\n    font: inherit;\n    color: var(--ink);\n    background: var(--background);\n    padding: 6px 8px;\n    border-radius: 7px;\n  }\n  .es-create > div {\n    flex-wrap: wrap;\n  }\n  .es-tab .es-btn {\n    flex-shrink: 0;\n  }\n  .es-card:active {\n    transform: scale(0.985);\n  }\n  @media (prefers-reduced-motion: reduce) {\n    .es-overview,\n    .es-card {\n      animation: none;\n      transition: none;\n    }\n    .es-card:active {\n      transform: none;\n    }\n  }\n}\n@keyframes es-space-orbit { to { transform: rotate(1turn); } }\n";
 
-// src/plugin.jsx
-var { host, useValue, PALETTE_AREA, SIDEBAR_NAV_AREA, ROUTES_AREA } = sdk;
-var Translation = React.createContext(null);
-var { useEffect, useRef, useState, useSyncExternalStore } = React;
+// src/overview.css
+var overview_default = ".ego-spaces-v2 {\n  .es-page { container-type: inline-size; }\n  .es-overview { container-type: size; }\n  .es-overview header {\n    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);\n    height: 36px;\n    min-height: 36px;\n    padding: 0 12px;\n  }\n  .es-overview .es-total { text-align: center; }\n  .es-overview .es-alert { gap: 12px; justify-content: center; flex-wrap: wrap; }\n  .es-grid {\n    --columns: 1;\n    --inset: 12px;\n    --top: var(--inset);\n    --header: 36px;\n    --row-gap: 12px;\n    --ratio: 16 / 9;\n    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));\n    max-width: none;\n    gap: var(--row-gap) clamp(18px, 4cqw, 48px);\n    padding: var(--top) var(--inset) var(--inset);\n  }\n  .es-shot { aspect-ratio: var(--ratio); min-height: 0; border-radius: 9px; }\n  .es-grid > :only-child .es-shot {\n    max-height: max(64px, 100cqh - var(--header) - var(--top) - var(--inset) - 35px);\n  }\n  @container (min-width: 700px) {\n    .es-grid {\n      --inset: clamp(24px, 10cqw - 60px, 60px);\n      --row-gap: clamp(24px, 4cqw, 48px);\n      --ratio: clamp(1.35, tan(atan2(100cqw, 100cqh)), 2.2);\n    }\n    .es-grid:has(> :nth-child(2)) { --columns: 2; }\n  }\n  /* Measured from the native window's content edge, excluding its shadow. */\n  @container (min-width: 928px) {\n    .es-overview header { height: 58px; min-height: 58px; padding-inline: 18px; }\n    .es-grid {\n      --header: 58px;\n      --inset: 60px;\n      --top: 25px;\n      --row-gap: 48px;\n      --ratio: tan(atan2(100cqw, 100cqh));\n      column-gap: 48px;\n    }\n  }\n  @container (min-width: 1030px) {\n    .es-grid:has(> :nth-child(3)) { --columns: 3; }\n  }\n  @container (min-width: 1340px) {\n    .es-grid:has(> :nth-child(4)) { --columns: 4; }\n  }\n  /* A portrait sidebar gets one track whenever the full set fits. */\n  @container (700px <= width < 928px) {\n    @container (height >= calc(150px + 2 * (100cqw - 24px) * 9 / 16)) {\n      .es-grid:has(> :nth-child(2):last-child) { --columns: 1; --ratio: 16 / 9; --row-gap: 12px; --inset: 12px; }\n    }\n    @container (height >= calc(190px + 3 * (100cqw - 24px) * 9 / 16)) {\n      .es-grid:has(> :nth-child(3):last-child) { --columns: 1; --ratio: 16 / 9; --row-gap: 12px; --inset: 12px; }\n    }\n  }\n  @container (width < 700px) or ((700px <= width < 820px) and (max-aspect-ratio: 4 / 5)) {\n    .es-grid:has(> :nth-child(2)) {\n      --columns: 1;\n      --inset: 12px;\n      --ratio: 16 / 9;\n      --row-gap: 12px;\n      --rows: 2;\n      .es-card { gap: 4px; }\n      .es-name { height: 28px; padding-inline: 0; }\n      .es-picker { margin-top: 4px; }\n      /* The add tile always has the same bounds as a preview. Scroll when needed. */\n      .es-shot {\n        border-radius: 8px;\n        max-height: max((100cqw - 24px) * 0.35, (100cqh - 48px) / var(--rows) - 44px);\n      }\n    }\n    .es-grid:has(> :nth-child(3)) { --rows: 3; }\n    .es-grid:has(> :nth-child(4)) { --rows: 4; }\n  }\n  .es-card { gap: 7px; }\n  .es-card[aria-pressed='true'] .es-shot img { object-fit: cover; object-position: top center; }\n  .es-card[aria-pressed='true'] .es-shot, .es-card:hover .es-shot {\n    outline: none;\n  }\n  .es-card[aria-pressed='true'] .es-shot::before, .es-card:hover .es-shot::before {\n    content: '';\n    position: absolute;\n    inset: 0;\n    z-index: 1;\n    border-radius: inherit;\n    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 24%, transparent);\n    pointer-events: none;\n  }\n  .es-card[aria-pressed='true'] .es-shot::before {\n    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ink) 42%, transparent);\n  }\n  .es-tile .es-end { z-index: 2; }\n  .es-name { height: 28px; padding: 0 3px; font-size: 13px; gap: 6px; }\n  .es-name small { font-size: 11px; }\n  .es-shot .es-count { font-size: 10px; bottom: 8px; right: 8px; padding: 1px 6px; }\n  .es-add .es-shot svg { width: 44px; height: 44px; }\n  .es-card-profile, .es-picker {\n    display: inline-flex;\n    gap: 6px;\n    align-items: center;\n    color: var(--sub);\n    font-size: 12px;\n    height: 28px;\n    border-radius: 8px;\n  }\n  .es-name > .es-card-profile { display: inline-flex; max-width: 39%; }\n  .es-picker {\n    display: flex;\n    margin: 7px 0 0 auto;\n    width: fit-content;\n    max-width: 100%;\n    padding: 0 5px;\n    background: var(--surface);\n    box-shadow: inset 0 0 0 1px var(--edge);\n  }\n  .es-picker:hover, .es-picker[aria-expanded='true'] { background: color-mix(in srgb, var(--ink) 6%, var(--card, var(--ui-bg-elevated, Canvas))); }\n  .es-picker svg { color: var(--sub); }\n  .es-picker[aria-expanded='true'] svg { transform: rotate(180deg); }\n  .es-face {\n    display: inline-grid;\n    place-items: center;\n    width: 19px;\n    height: 19px;\n    flex: none;\n    border-radius: 50%;\n    object-fit: cover;\n    color: white;\n    font: 600 11px/1 system-ui, sans-serif;\n  }\n  .es-avatar .es-face { width: 100%; height: 100%; }\n  .es-profile-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }\n  .es-profile-list {\n    position: fixed;\n    inset: auto;\n    z-index: 5;\n    margin: 0;\n    width: max-content;\n    min-width: 126px;\n    overflow-y: auto;\n    overscroll-behavior: contain;\n    padding: 4px;\n    color: var(--ink);\n    background: var(--card, var(--ui-bg-elevated, Canvas));\n    border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);\n    border-radius: 10px;\n    box-shadow: 0 6px 24px #0002, 0 2px 5px #0001;\n  }\n  .es-profile-list button {\n    display: flex;\n    width: 100%;\n    height: 32px;\n    padding: 0 6px;\n    justify-content: flex-start;\n    gap: 6px;\n    font-size: 12px;\n    border-radius: 6px;\n  }\n  .es-profile-list .es-profile-name { margin-right: 5px; }\n  .es-profile-list svg { margin-left: auto; color: var(--blue); }\n  .es-profile-list [aria-selected='true'] { background: color-mix(in srgb, var(--blue) 12%, transparent); }\n  .es-profile-list button:hover { background: var(--hover); }\n  .es-profile-list button:focus-visible { outline-offset: -2px; }\n}";
+
+// src/hermes.css
+var hermes_default = "/* Hermes already provides a title bar and an outer frame. */\n@container (min-width: 928px) {\n  .ego-spaces-v2 .es-overview header {\n    height: 44px;\n    min-height: 44px;\n  }\n  .ego-spaces-v2 .es-grid {\n    --header: 44px;\n    --inset: 24px;\n    --top: 8px;\n    gap: 24px;\n  }\n}\n";
+
+// src/ProfilePicker.jsx
+import * as React from "react";
+function Avatar({ profile }) {
+  const [failed, setFailed] = React.useState(null);
+  if (profile?.avatar && failed !== profile.avatar) {
+    return /* @__PURE__ */ React.createElement(
+      "img",
+      {
+        className: "es-face",
+        src: profile.avatar,
+        alt: "",
+        draggable: false,
+        onError: () => setFailed(profile.avatar)
+      }
+    );
+  }
+  const name = profile?.name || "?";
+  const hue = Array.from(profile?.id || name).reduce((n, c) => (n * 31 + c.codePointAt(0)) % 360, 0);
+  return /* @__PURE__ */ React.createElement("span", { className: "es-face", "aria-hidden": "true", style: { background: `hsl(${hue} 48% 39%)` } }, Array.from(name)[0].toUpperCase());
+}
+function ProfilePicker({ items, value, change, disabled, label }) {
+  const trigger = React.useRef(null);
+  const popup = React.useRef(null);
+  const id = React.useId();
+  const [open, setOpen] = React.useState(false);
+  const current = items.find((p) => p.id === value);
+  const close = () => {
+    setOpen(false);
+    trigger.current?.focus({ preventScroll: true });
+  };
+  React.useLayoutEffect(() => {
+    if (!open || !current) return;
+    const panel = popup.current;
+    const button = trigger.current;
+    const container = button.closest(".es-overview");
+    function position() {
+      const box = button.getBoundingClientRect();
+      const bounds = container.getBoundingClientRect();
+      const upper = box.top - bounds.top - 16;
+      const lower = bounds.bottom - box.bottom - 16;
+      const above = upper >= Math.min(234, panel.scrollHeight + 2) || upper >= lower;
+      panel.style.maxWidth = `${Math.max(0, Math.min(224, bounds.width - 16))}px`;
+      panel.style.maxHeight = `${Math.max(42, Math.min(234, above ? upper : lower))}px`;
+      panel.style.left = `${Math.max(bounds.left + 8, Math.min(box.right, bounds.right - 8) - panel.offsetWidth)}px`;
+      panel.style.top = `${above ? box.top - panel.offsetHeight - 6 : box.bottom + 6}px`;
+    }
+    panel.showPopover?.();
+    position();
+    const selected = panel.querySelector('[aria-selected="true"]') || panel.firstElementChild;
+    selected?.focus({ preventScroll: true });
+    if (selected) panel.scrollTop = selected.offsetTop - (panel.clientHeight - selected.offsetHeight) / 2;
+    const outside = (event) => {
+      if (!panel.contains(event.target) && !button.contains(event.target)) dismiss();
+    };
+    const dismiss = () => setOpen(false);
+    const observer = new ResizeObserver(position);
+    observer.observe(container);
+    document.addEventListener("pointerdown", outside, true);
+    document.addEventListener("focusin", outside, true);
+    container.addEventListener("scroll", dismiss);
+    window.addEventListener("resize", position);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("pointerdown", outside, true);
+      document.removeEventListener("focusin", outside, true);
+      container.removeEventListener("scroll", dismiss);
+      window.removeEventListener("resize", position);
+      if (panel.hidePopover && panel.matches(":popover-open")) panel.hidePopover();
+    };
+  }, [open, current?.id]);
+  function navigate(e) {
+    if (e.key === "Tab") {
+      close();
+      return;
+    }
+    const options = Array.from(popup.current.children);
+    const index = options.indexOf(document.activeElement);
+    const next = {
+      ArrowDown: (index + 1) % options.length,
+      ArrowUp: (index + options.length - 1) % options.length,
+      Home: 0,
+      End: options.length - 1
+    };
+    if (e.key !== "Escape" && !Object.hasOwn(next, e.key)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.key === "Escape") close();
+    else options[next[e.key]].focus();
+  }
+  if (!current) return null;
+  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      className: "es-picker",
+      type: "button",
+      ref: trigger,
+      disabled,
+      "aria-label": `${label} · ${current.name}`,
+      title: current.name,
+      "aria-haspopup": "listbox",
+      "aria-expanded": open,
+      "aria-controls": open ? id : void 0,
+      onClick: () => setOpen(!open),
+      onKeyDown: (e) => {
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          e.preventDefault();
+          setOpen(true);
+        }
+      }
+    },
+    /* @__PURE__ */ React.createElement(Avatar, { profile: current }),
+    /* @__PURE__ */ React.createElement("span", { className: "es-profile-name" }, current.name),
+    /* @__PURE__ */ React.createElement("svg", { width: "13", height: "13", viewBox: "0 0 16 16", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("path", { d: "m4 6 4 4 4-4", stroke: "currentColor", strokeWidth: "1.6", strokeLinecap: "round" }))
+  ), open && /* @__PURE__ */ React.createElement(
+    "div",
+    {
+      id,
+      ref: popup,
+      className: "es-profile-list",
+      role: "listbox",
+      popover: "manual",
+      "aria-label": label,
+      onKeyDown: navigate
+    },
+    items.map((p) => /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        role: "option",
+        key: p.id,
+        tabIndex: -1,
+        title: p.name,
+        "aria-selected": p.id === value,
+        onClick: () => {
+          change(p.id);
+          close();
+        }
+      },
+      /* @__PURE__ */ React.createElement(Avatar, { profile: p }),
+      /* @__PURE__ */ React.createElement("span", { className: "es-profile-name" }, p.name),
+      p.id === value && /* @__PURE__ */ React.createElement("svg", { width: "16", height: "16", viewBox: "0 0 16 16", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("path", { d: "m3 8 3 3 7-7", stroke: "currentColor", strokeWidth: "1.8", strokeLinecap: "round", strokeLinejoin: "round" }))
+    ))
+  ));
+}
+
+// src/thumbnail.js
+function thumbnail(img) {
+  if (!img?.naturalWidth || !img.naturalHeight) return null;
+  const scale = Math.min(1, 768 / img.naturalWidth, 768 / img.naturalHeight);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+  canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+  try {
+    canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/jpeg", 0.8);
+  } catch {
+    return null;
+  }
+}
+
+// src/Page.jsx
+import * as React2 from "react";
+var Translation = React2.createContext(null);
+var { useEffect, useRef: useRef2, useState: useState2, useSyncExternalStore } = React2;
 var icons = {
   sidebar: "M3 4h18v16H3zM15 4v16",
   arrow: "M4 12h16m-7-7 7 7-7 7",
@@ -774,7 +1040,7 @@ var useModel = (store) => useSyncExternalStore(store.subscribe, store.get, store
 var spaceTitle = (s, tr) => s.named === false ? s.title || tr("unnamedSpace", s.id) : s.name;
 var title = (s, tr) => spaceTitle(s, tr).replace(/\s+·\s+/g, " ");
 function Icon({ n, size = 16 }) {
-  return /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React2.createElement(
     "svg",
     {
       width: size,
@@ -787,28 +1053,28 @@ function Icon({ n, size = 16 }) {
       strokeLinecap: "round",
       strokeLinejoin: "round"
     },
-    /* @__PURE__ */ React.createElement("path", { d: icons[n] })
+    /* @__PURE__ */ React2.createElement("path", { d: icons[n] })
   );
 }
-function Btn({ n, label, run, disabled, spin }) {
-  return /* @__PURE__ */ React.createElement(
+function Btn({ n, label, run, disabled }) {
+  return /* @__PURE__ */ React2.createElement(
     "button",
     {
       type: "button",
-      className: "es-btn" + (spin ? " spinning" : ""),
+      className: "es-btn",
       title: label,
       "aria-label": label,
       disabled,
       onClick: run
     },
-    /* @__PURE__ */ React.createElement(Icon, { n })
+    /* @__PURE__ */ React2.createElement(Icon, { n })
   );
 }
 function Empty({ children, icon = "grid", action }) {
-  return /* @__PURE__ */ React.createElement("div", { className: "es-empty" }, /* @__PURE__ */ React.createElement(Icon, { n: icon, size: 25 }), children, action);
+  return /* @__PURE__ */ React2.createElement("div", { className: "es-empty" }, /* @__PURE__ */ React2.createElement(Icon, { n: icon, size: 25 }), children, action);
 }
 function Profiles({ items, value, change, disabled, label, required }) {
-  return /* @__PURE__ */ React.createElement("label", { className: "es-profile" }, /* @__PURE__ */ React.createElement(Icon, { n: "person", size: 14 }), /* @__PURE__ */ React.createElement("span", null, items.find((p) => p.id === value)?.name || label), /* @__PURE__ */ React.createElement(Icon, { n: "down", size: 13 }), /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React2.createElement("label", { className: "es-profile" }, /* @__PURE__ */ React2.createElement(Icon, { n: "person", size: 14 }), /* @__PURE__ */ React2.createElement("span", null, items.find((p) => p.id === value)?.name || label), /* @__PURE__ */ React2.createElement(Icon, { n: "down", size: 13 }), /* @__PURE__ */ React2.createElement(
     "select",
     {
       "aria-label": label,
@@ -816,8 +1082,8 @@ function Profiles({ items, value, change, disabled, label, required }) {
       disabled,
       onChange: (e) => change(e.target.value)
     },
-    !required && /* @__PURE__ */ React.createElement("option", { value: "" }, label),
-    items.map((p) => /* @__PURE__ */ React.createElement("option", { key: p.id, value: p.id }, p.name))
+    !required && /* @__PURE__ */ React2.createElement("option", { value: "" }, label),
+    items.map((p) => /* @__PURE__ */ React2.createElement("option", { key: p.id, value: p.id }, p.name))
   ));
 }
 function defaultProfile({ filter, items, selected, profiles }) {
@@ -832,13 +1098,13 @@ function nextName(items, tr) {
   return tr("defaultName", n);
 }
 function Create({ store, done, create, nextProfile }) {
-  const tr = React.useContext(Translation);
-  const state = useModel(store), { profiles, sending, error } = state, [name, edit] = useState(""), [profile, choose] = useState(nextProfile), [personal, setPersonal] = useState(true);
+  const tr = React2.useContext(Translation);
+  const state = useModel(store), { profiles, sending, error } = state, [name, edit] = useState2(""), [profile, choose] = useState2(nextProfile), [personal, setPersonal] = useState2(true);
   function submit(e) {
     e.preventDefault();
     if (profile && !sending) create(profile, personal, name);
   }
-  return /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React2.createElement(
     "form",
     {
       className: "es-create",
@@ -847,7 +1113,7 @@ function Create({ store, done, create, nextProfile }) {
         if (e.key === "Escape") done();
       }
     },
-    /* @__PURE__ */ React.createElement(
+    /* @__PURE__ */ React2.createElement(
       "input",
       {
         autoFocus: true,
@@ -858,7 +1124,7 @@ function Create({ store, done, create, nextProfile }) {
         onChange: (e) => edit(e.target.value)
       }
     ),
-    /* @__PURE__ */ React.createElement("div", null, store.get().adaptive && /* @__PURE__ */ React.createElement(
+    /* @__PURE__ */ React2.createElement("div", null, store.get().adaptive && /* @__PURE__ */ React2.createElement(
       "select",
       {
         className: "es-choice",
@@ -866,9 +1132,9 @@ function Create({ store, done, create, nextProfile }) {
         value: personal ? "personal" : "task",
         onChange: (e) => setPersonal(e.target.value === "personal")
       },
-      /* @__PURE__ */ React.createElement("option", { value: "personal" }, tr("personalSpace")),
-      /* @__PURE__ */ React.createElement("option", { value: "task" }, tr("taskSpace"))
-    ), /* @__PURE__ */ React.createElement(
+      /* @__PURE__ */ React2.createElement("option", { value: "personal" }, tr("personalSpace")),
+      /* @__PURE__ */ React2.createElement("option", { value: "task" }, tr("taskSpace"))
+    ), /* @__PURE__ */ React2.createElement(
       Profiles,
       {
         label: tr("chooseProfile"),
@@ -876,12 +1142,12 @@ function Create({ store, done, create, nextProfile }) {
         items: profiles.filter((p) => !p.missing),
         change: choose
       }
-    ), /* @__PURE__ */ React.createElement("button", { type: "button", disabled: sending, onClick: done }, tr("cancel")), /* @__PURE__ */ React.createElement("button", { className: "es-primary", disabled: !profile || sending || !!error }, tr("create")))
+    ), /* @__PURE__ */ React2.createElement("button", { type: "button", disabled: sending, onClick: done }, tr("cancel")), /* @__PURE__ */ React2.createElement("button", { className: "es-primary", disabled: !profile || sending || !!error }, tr("create")))
   );
 }
 function SpaceButton({ items, run, label }) {
   const waiting = items.filter((s) => s.delegated).length;
-  return /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React2.createElement(
     "button",
     {
       type: "button",
@@ -890,17 +1156,38 @@ function SpaceButton({ items, run, label }) {
       "aria-label": label,
       onClick: run
     },
+    items.some((s) => s.agent) && /* @__PURE__ */ React2.createElement("span", { className: "es-activity", "aria-hidden": "true" }),
     items.length,
-    waiting > 0 && /* @__PURE__ */ React.createElement("sup", null, waiting)
+    waiting > 0 && /* @__PURE__ */ React2.createElement("sup", null, waiting)
   );
 }
-function Overview({ store, open, dismiss, still }) {
-  const tr = React.useContext(Translation);
+function Overview({ store, open, dismiss, sidebar: sidebar2 }) {
+  const Picker = sidebar2?.ProfilePicker || Profiles;
+  const tr = React2.useContext(Translation);
   const state = useModel(store), rows = visible(state);
-  const { profiles, loading, sending, error, modern, filter, selected, frames } = state;
-  const [adding, add] = useState(false);
-  const [chosen, choose] = useState(null);
+  const { profiles, loading, sending, error, modern, filter, selected } = state;
+  const list = useRef2(null);
+  useEffect(() => {
+    const panel = list.current;
+    let timer;
+    const observer = new IntersectionObserver(([entry]) => {
+      clearInterval(timer);
+      if (!entry.isIntersecting) return;
+      timer = setInterval(() => {
+        if (!document.hidden && !panel.querySelector('dialog[open], [aria-expanded="true"]'))
+          store.revisit();
+      }, 15e3);
+    });
+    observer.observe(panel);
+    return () => {
+      clearInterval(timer);
+      observer.disconnect();
+    };
+  }, [store]);
+  const [adding, add] = useState2(false);
+  const [chosen, choose] = useState2(null);
   const available = profiles.filter((p) => !p.missing);
+  const problem = error || (!modern ? "updateToCreate" : !available.length ? "noProfiles" : "");
   const nextProfile = chosen?.filter === filter && available.some((p) => p.id === chosen.id) ? chosen.id : defaultProfile(state);
   async function create(profileId, personal = true, name = "") {
     const current = store.get();
@@ -915,8 +1202,8 @@ function Overview({ store, open, dismiss, still }) {
       if (created) open(created);
     }
   }
-  const list = useRef(null);
-  React.useLayoutEffect(() => {
+  React2.useLayoutEffect(() => {
+    if (sidebar2) return;
     const page = list.current.parentElement, stage = page.querySelector(".es-stage");
     if (!stage) return;
     const measure = () => {
@@ -927,92 +1214,93 @@ function Overview({ store, open, dismiss, still }) {
     watcher.observe(stage);
     measure();
     return () => watcher.disconnect();
-  }, []);
-  useEffect(() => {
-    const update = () => {
-      if (!document.hidden && !store.get().sending) store.refresh();
-    };
-    window.addEventListener("focus", update);
-    return () => window.removeEventListener("focus", update);
-  }, [store]);
-  return /* @__PURE__ */ React.createElement("section", { className: "es-overview", ref: list, "aria-label": tr("overview") }, /* @__PURE__ */ React.createElement("header", null, /* @__PURE__ */ React.createElement(
-    Profiles,
+  }, [sidebar2]);
+  return /* @__PURE__ */ React2.createElement(
+    "section",
     {
-      items: profiles,
-      value: filter,
-      disabled: loading || sending,
-      label: tr("allProfiles"),
-      change: store.filter
-    }
-  ), /* @__PURE__ */ React.createElement("h2", null, tr("spaceCount", rows.length)), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(
-    Btn,
-    {
-      n: "reload",
-      label: tr("refresh"),
-      run: store.reload,
-      disabled: loading || sending,
-      spin: loading
-    }
-  ), selected && /* @__PURE__ */ React.createElement(SpaceButton, { items: rows, label: tr("returnToPage"), run: dismiss }))), error && /* @__PURE__ */ React.createElement("div", { role: "alert", className: "es-alert" }, tr(error)), adding && /* @__PURE__ */ React.createElement(Create, { store, done: () => add(false), create, nextProfile }), state.notice && /* @__PURE__ */ React.createElement("div", { className: "es-feedback", role: "status" }, tr(state.notice)), /* @__PURE__ */ React.createElement("div", { className: "es-grid" }, rows.map((s) => {
-    const cached = frames[s.key], f = !error && s.key === selected && still && (!s.agent || !cached || cached.stamp < still.stamp) ? still : cached, kind = s.agent ? "agent" : s.delegated ? "waiting" : "private";
-    return /* @__PURE__ */ React.createElement("div", { className: "es-tile", key: s.key }, /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        className: "es-card " + kind,
-        "data-space": s.key,
-        title: title(s, tr) + " · " + s.profile,
-        disabled: sending || !!error,
-        "aria-pressed": s.key === selected,
-        onClick: () => open(s)
-      },
-      /* @__PURE__ */ React.createElement("span", { className: "es-shot" }, f?.image && (s.agent || s.key === selected && still) ? /* @__PURE__ */ React.createElement("img", { src: f.image, alt: "" }) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Icon, { n: s.personal ? "globe" : s.delegated ? "hand" : "tab", size: 24 }), /* @__PURE__ */ React.createElement("span", null, s.title || tr("newTab"))), f?.tabs?.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "es-count" }, tr("tabCount", f.tabs.length)), cached?.stale || f?.fault === "busy" ? /* @__PURE__ */ React.createElement("small", null, tr(f?.image ? "stalePreview" : "busy")) : f?.kind === "paper" && /* @__PURE__ */ React.createElement("small", null, tr("printPreview"))),
-      /* @__PURE__ */ React.createElement("span", { className: "es-name" }, /* @__PURE__ */ React.createElement("small", null, s.agent ? tr("running") : s.delegated ? tr("needsAction") : tr("personal")), /* @__PURE__ */ React.createElement("strong", null, spaceTitle(s, tr)), /* @__PURE__ */ React.createElement("span", null, s.profile))
-    ), s.canEnd && /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        className: "es-end",
-        title: tr("closeSpace"),
-        "aria-label": tr("closeNamedSpace", spaceTitle(s, tr)),
-        disabled: sending || !!error,
-        onClick: () => store.act("/close", s)
-      },
-      /* @__PURE__ */ React.createElement(Icon, { n: "close", size: 15 })
-    ));
-  }), modern && !error && /* @__PURE__ */ React.createElement("div", { className: "es-tile" }, /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      className: "es-card es-add",
-      disabled: sending || !nextProfile,
-      title: tr("newSpace"),
-      "aria-label": tr("newSpace"),
-      onClick: () => create(nextProfile)
-    },
-    /* @__PURE__ */ React.createElement("span", { className: "es-shot" }, /* @__PURE__ */ React.createElement(Icon, { n: "plus", size: 44 }))
-  ), /* @__PURE__ */ React.createElement(
-    Profiles,
-    {
-      items: available,
-      value: nextProfile,
-      change: (id) => choose({ filter, id }),
-      label: tr("newProfile"),
-      disabled: sending,
-      required: true
-    }
-  ), /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      className: "es-options",
-      title: tr("newOptions"),
-      "aria-label": tr("newOptions"),
-      "aria-expanded": adding,
-      disabled: sending,
-      onClick: () => {
-        add(!adding);
-        list.current?.scrollTo({ top: 0 });
+      className: "es-overview",
+      ref: list,
+      "aria-label": tr("overview"),
+      "aria-busy": loading,
+      onPointerEnter: store.revisit,
+      onFocus: (e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) store.revisit();
       }
     },
-    /* @__PURE__ */ React.createElement(Icon, { n: "more", size: 18 })
-  ))));
+    /* @__PURE__ */ React2.createElement("header", null, !sidebar2 && /* @__PURE__ */ React2.createElement(
+      Profiles,
+      {
+        items: profiles,
+        value: filter,
+        disabled: loading || sending,
+        label: tr("allProfiles"),
+        change: store.filter
+      }
+    ), (!error || rows.length > 0) && /* @__PURE__ */ React2.createElement("div", { className: "es-total", role: "heading", "aria-level": 2 }, tr("spaceCount", rows.length)), /* @__PURE__ */ React2.createElement("div", { className: "es-overview-actions" }, selected && /* @__PURE__ */ React2.createElement(SpaceButton, { items: rows, label: tr("returnToPage"), run: dismiss }))),
+    problem && /* @__PURE__ */ React2.createElement("div", { role: "alert", className: "es-alert" }, tr(problem), /* @__PURE__ */ React2.createElement("button", { className: "es-secondary", onClick: store.reload, disabled: loading }, tr("retry"))),
+    adding && /* @__PURE__ */ React2.createElement(Create, { store, done: () => add(false), create, nextProfile }),
+    state.notice && !error && /* @__PURE__ */ React2.createElement("div", { className: "es-feedback", role: "status" }, tr(state.notice)),
+    /* @__PURE__ */ React2.createElement("div", { className: "es-grid" }, rows.map((s) => {
+      const f = previewFor(state, s), count = f?.count ?? f?.tabs?.length, kind = s.agent ? "agent" : s.delegated ? "waiting" : "private";
+      return /* @__PURE__ */ React2.createElement("div", { className: "es-tile", key: s.key }, /* @__PURE__ */ React2.createElement(
+        "button",
+        {
+          className: "es-card " + kind,
+          "data-space": s.key,
+          title: title(s, tr) + " · " + s.profile,
+          disabled: sending || !!error,
+          "aria-pressed": s.key === selected,
+          onClick: () => open(s)
+        },
+        /* @__PURE__ */ React2.createElement("span", { className: "es-shot" }, f?.image ? /* @__PURE__ */ React2.createElement("img", { src: f.image, alt: "" }) : /* @__PURE__ */ React2.createElement(React2.Fragment, null, /* @__PURE__ */ React2.createElement(Icon, { n: s.personal ? "globe" : s.delegated ? "hand" : "tab", size: 24 }), /* @__PURE__ */ React2.createElement("span", null, s.title || tr("newTab"))), count > 0 && /* @__PURE__ */ React2.createElement("span", { className: "es-count" }, tr("tabCount", count)), state.unclosed === s.key ? /* @__PURE__ */ React2.createElement("small", { role: "status" }, tr("notClosed")) : f?.stale && f.image ? /* @__PURE__ */ React2.createElement("small", null, tr("stalePreview")) : f?.kind === "paper" && /* @__PURE__ */ React2.createElement("small", null, tr("printPreview"))),
+        /* @__PURE__ */ React2.createElement("span", { className: "es-name" }, /* @__PURE__ */ React2.createElement("small", null, s.agent ? tr("running") : s.delegated ? tr("needsAction") : tr("personal")), /* @__PURE__ */ React2.createElement("strong", null, spaceTitle(s, tr)), sidebar2 ? /* @__PURE__ */ React2.createElement("span", { className: "es-card-profile" }, /* @__PURE__ */ React2.createElement(sidebar2.Avatar, { profile: profiles.find((p) => p.id === s.profileId) || { name: s.profile } }), /* @__PURE__ */ React2.createElement("span", { className: "es-profile-name" }, s.profile)) : /* @__PURE__ */ React2.createElement("span", null, s.profile))
+      ), s.canEnd && /* @__PURE__ */ React2.createElement(
+        "button",
+        {
+          className: "es-end",
+          title: tr("closeSpace"),
+          "aria-label": tr("closeNamedSpace", spaceTitle(s, tr)),
+          disabled: sending || !!error,
+          onClick: () => store.act("/close", s)
+        },
+        /* @__PURE__ */ React2.createElement(Icon, { n: "close", size: 15 })
+      ));
+    }), !problem && /* @__PURE__ */ React2.createElement("div", { className: "es-tile" }, /* @__PURE__ */ React2.createElement(
+      "button",
+      {
+        className: "es-card es-add",
+        disabled: sending || !nextProfile,
+        title: tr("newSpace"),
+        "aria-label": tr("newSpace"),
+        onClick: () => create(nextProfile)
+      },
+      /* @__PURE__ */ React2.createElement("span", { className: "es-shot" }, /* @__PURE__ */ React2.createElement(Icon, { n: "plus", size: 44 }))
+    ), /* @__PURE__ */ React2.createElement(
+      Picker,
+      {
+        items: available,
+        value: nextProfile,
+        change: (id) => choose({ filter, id }),
+        label: tr("newProfile"),
+        disabled: sending,
+        required: true
+      }
+    ), !sidebar2 && /* @__PURE__ */ React2.createElement(
+      "button",
+      {
+        className: "es-options",
+        title: tr("newOptions"),
+        "aria-label": tr("newOptions"),
+        "aria-expanded": adding,
+        disabled: sending,
+        onClick: () => {
+          add(!adding);
+          list.current?.scrollTo({ top: 0 });
+        }
+      },
+      /* @__PURE__ */ React2.createElement(Icon, { n: "more", size: 18 })
+    )))
+  );
 }
 function destination(value) {
   if (/^https?:\/\//i.test(value)) return value;
@@ -1029,24 +1317,38 @@ function viewportFor(stage) {
     height: Math.round(stage.clientHeight * scale)
   };
 }
-function Viewer({ store, overview, grid, still, releaseStill }) {
-  const tr = React.useContext(Translation);
+function Viewer({ store, overview, grid, still, notify, sidebar: sidebar2 }) {
+  const tr = React2.useContext(Translation);
   const state = useModel(store), { items, selected, loading, sending, error, notice, modern } = state;
   const s = items.find((x) => x.key === selected), personal = s?.personal;
-  const [zoom, Z] = useState(false), [full, F] = useState(false), [transfer, hold] = useState(null), [paused, W] = useState(null);
-  const [address, B] = useState(null);
-  const stage = useRef(null), lastSize = useRef(null);
-  const typing = useRef(null), composing = useRef(false), lastMove = useRef(0), newTabPending = useRef(false);
-  const root = useRef(null), img = useRef(null), timer = useRef(null), wheel = useRef(0), strip = useRef(null), cast = useRef(null);
-  const [stream, setStream] = useState(null), [shown, show] = useState(false), [issue, warn] = useState(""), [pending, working] = useState(false);
+  const [zoom, Z] = useState2(false), [full, F] = useState2(false), [transfer, hold] = useState2(null), [paused, W] = useState2(null);
+  const [address, B] = useState2(null);
+  const stage = useRef2(null), lastSize = useRef2(null);
+  const typing = useRef2(null), composing = useRef2(false), lastMove = useRef2(0), newTabPending = useRef2(false);
+  const root = useRef2(null), img = useRef2(null), timer = useRef2(null), wheel = useRef2(0), strip = useRef2(null), cast = useRef2(null);
+  const [stream, setStream] = useState2(null), [shown, show] = useState2(false), [issue, warn] = useState2(""), [pending, working] = useState2(false);
   const mode = shown && !grid && state.streaming && s && !error && paused !== selected ? s.agent ? "view" : "control" : null;
-  const f = mode && stream?.key === selected && stream.mode === mode ? stream.frame : null;
-  const changing = useRef(false);
-  const handover = shown && !grid && !error && !issue && s && transfer?.id === s.id && transfer.profile === s.profileId && (selected === transfer.key || selected === transfer.next || changing.current && !transfer.next) ? transfer : null;
-  const preview = handover && !f?.image && !f?.fault && !f?.blank && (!f?.tab || f.tab === handover.frame?.tab) ? handover.frame : shown && !error && (grid || mode && !f?.fault && !f?.image && (!f?.tab || f.tab === still?.tab)) ? still : null;
+  const [status, setStatus] = useState2(null);
   useEffect(() => {
-    if (!grid && still && (f?.image || f?.fault || issue)) releaseStill(null);
-  }, [grid, still, f?.tab, !!f?.image, f?.fault, issue]);
+    if (!mode) return;
+    let stopped = false, pending2 = false;
+    const timer2 = setInterval(async () => {
+      if (pending2 || document.hidden) return;
+      pending2 = true;
+      const items2 = await store.readSpaceStatus();
+      pending2 = false;
+      if (!stopped && items2) setStatus({ source: state.items, selected, filter: state.filter, items: items2 });
+    }, 15e3);
+    return () => {
+      stopped = true;
+      clearInterval(timer2);
+    };
+  }, [mode, store, state.items, state.filter, selected]);
+  const f = mode && stream?.key === selected && stream.mode === mode ? stream.frame : null;
+  const changing = useRef2(false);
+  const handover = shown && !grid && !error && !issue && s && transfer?.id === s.id && transfer.profile === s.profileId && (selected === transfer.key || selected === transfer.next || changing.current && !transfer.next) ? transfer : null;
+  const preview = handover && !f?.image && !f?.fault && !f?.blank && (!f?.tab || f.tab === handover.frame?.tab) ? handover.frame : shown && grid && !error ? still : null;
+  const connectingImage = mode && !f && !preview ? previewFor(state, s)?.image : null;
   useEffect(() => {
     if (transfer && (!handover || transfer.next === selected && (f?.image || f?.fault || f?.blank)))
       hold(null);
@@ -1062,7 +1364,6 @@ function Viewer({ store, overview, grid, still, releaseStill }) {
     return result;
   }
   const read = () => {
-    if (mode) return remoteAct("peek");
     warn("");
     W(null);
   };
@@ -1128,6 +1429,7 @@ function Viewer({ store, overview, grid, still, releaseStill }) {
       const ok = visible2 && !document.hidden;
       show(ok);
       if (!ok) {
+        if (cast.current) store.suspend();
         clearTimeout(timer.current);
         timer.current = null;
         wheel.current = 0;
@@ -1176,7 +1478,7 @@ function Viewer({ store, overview, grid, still, releaseStill }) {
       cast.current = null;
       current.close().then((r) => {
         if (r?.fault === "return_unknown")
-          host.notify({ kind: "error", message: tr("return_unknown") });
+          notify({ kind: "error", message: tr("return_unknown") });
       });
     };
   }, [selected, mode, store]);
@@ -1203,11 +1505,11 @@ function Viewer({ store, overview, grid, still, releaseStill }) {
   function toggle() {
     if (full) document.exitFullscreen();
     else
-      root.current?.parentElement?.requestFullscreen?.().catch(() => host.notify({ kind: "info", message: tr("fullscreenUnavailable") }));
+      root.current?.parentElement?.requestFullscreen?.().catch(() => notify({ kind: "info", message: tr("fullscreenUnavailable") }));
   }
   async function finishSpace(onlyTab) {
     if (locked || !s || mode && !await end()) return;
-    overview(null, false);
+    overview(null);
     await store.act("/close", s, { onlyTab });
   }
   async function transferControl() {
@@ -1381,8 +1683,8 @@ function Viewer({ store, overview, grid, still, releaseStill }) {
     const r = await remoteAct("goto", { address: destination(dest) });
     if (r?.ok) B(null);
   }
-  const [positionBar, moveBar] = useState(null);
-  const drag = useRef(null);
+  const [positionBar, moveBar] = useState2(null);
+  const drag = useRef2(null);
   function grab(e) {
     const box = e.currentTarget.closest("footer").getBoundingClientRect();
     drag.current = { x: e.clientX - box.left, y: e.clientY - box.top };
@@ -1401,7 +1703,7 @@ function Viewer({ store, overview, grid, still, releaseStill }) {
     );
     moveBar({ left, top });
   }
-  const bar = useRef(null);
+  const bar = useRef2(null);
   useEffect(() => {
     if (!bar.current) return;
     const observer = new ResizeObserver(
@@ -1422,13 +1724,24 @@ function Viewer({ store, overview, grid, still, releaseStill }) {
     observer.observe(bar.current);
     return () => observer.disconnect();
   }, [selected, personal]);
-  const [menu, setMenu] = useState(false);
+  const [menu, setMenu] = useState2(false);
   useEffect(() => {
     setMenu(false);
   }, [selected, mode]);
-  const showSpaces = () => overview(f?.image || f?.blank ? f : preview);
+  const showSpaces = async () => {
+    const frame = f?.image || f?.blank ? f : preview;
+    if (s?.agent && frame?.image) store.thumbnail(s, frame);
+    if (sidebar2 && s && !s.agent && !document.hidden && !connectingImage) {
+      const image = frame?.image && !frame.fault ? sidebar2.thumbnail(img.current) : null;
+      store.rememberPreview(selected, image, frame?.title, frame?.tabs?.length);
+    }
+    const closing = cast.current?.close();
+    overview(frame);
+    await closing;
+    if (store.get().selected === selected) store.sync();
+  };
   const tabTitle = (t) => t.host ? t.title || t.host : tr("newTab");
-  return /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React2.createElement(
     "article",
     {
       className: "es-view" + ((mode || handover) && !personal && s ? s.agent ? " es-running" : " es-delegated" : ""),
@@ -1440,8 +1753,8 @@ function Viewer({ store, overview, grid, still, releaseStill }) {
         if (!e.target.closest(".es-tabmenu")) setMenu(false);
       }
     },
-    /* @__PURE__ */ React.createElement("div", { className: "es-aura", "aria-hidden": "true" }),
-    /* @__PURE__ */ React.createElement("div", { className: "es-top" }, /* @__PURE__ */ React.createElement("div", { className: "es-tabmenu" }, /* @__PURE__ */ React.createElement(
+    /* @__PURE__ */ React2.createElement("div", { className: "es-aura", "aria-hidden": "true" }),
+    /* @__PURE__ */ React2.createElement("div", { className: "es-top" }, /* @__PURE__ */ React2.createElement("div", { className: "es-tabmenu" }, /* @__PURE__ */ React2.createElement(
       Btn,
       {
         n: "down",
@@ -1449,7 +1762,7 @@ function Viewer({ store, overview, grid, still, releaseStill }) {
         run: () => setMenu(!menu),
         disabled: !f || !tabs.length
       }
-    ), menu && /* @__PURE__ */ React.createElement("div", { className: "es-list" }, mode === "view" && /* @__PURE__ */ React.createElement("small", null, tr("watchTabs")), tabs.map((t) => /* @__PURE__ */ React.createElement(
+    ), menu && /* @__PURE__ */ React2.createElement("div", { className: "es-list" }, mode === "view" && /* @__PURE__ */ React2.createElement("small", null, tr("watchTabs")), tabs.map((t) => /* @__PURE__ */ React2.createElement(
       "button",
       {
         key: t.tab,
@@ -1461,10 +1774,10 @@ function Viewer({ store, overview, grid, still, releaseStill }) {
           switchTab(t);
         }
       },
-      /* @__PURE__ */ React.createElement(Icon, { n: t.tab === (tab || preview?.tab || preview?.blank) ? "check" : "globe" }),
-      /* @__PURE__ */ React.createElement("span", null, tabTitle(t)),
-      mode === "view" && t.host && /* @__PURE__ */ React.createElement("small", null, t.host)
-    )))), /* @__PURE__ */ React.createElement("nav", { ref: strip, "aria-label": tr("tabs") }, tabs.length ? tabs.map((t) => /* @__PURE__ */ React.createElement(
+      /* @__PURE__ */ React2.createElement(Icon, { n: t.tab === (tab || preview?.tab || preview?.blank) ? "check" : "globe" }),
+      /* @__PURE__ */ React2.createElement("span", null, tabTitle(t)),
+      mode === "view" && t.host && /* @__PURE__ */ React2.createElement("small", null, t.host)
+    )))), /* @__PURE__ */ React2.createElement("nav", { ref: strip, "aria-label": tr("tabs") }, tabs.length ? tabs.map((t) => /* @__PURE__ */ React2.createElement(
       "div",
       {
         className: "es-tab" + (t.tab === (tab || preview?.tab || preview?.blank) ? " current" : ""),
@@ -1479,7 +1792,7 @@ function Viewer({ store, overview, grid, still, releaseStill }) {
           }
         }
       },
-      /* @__PURE__ */ React.createElement(
+      /* @__PURE__ */ React2.createElement(
         "button",
         {
           disabled: !control || locked || !!f?.pending,
@@ -1487,10 +1800,10 @@ function Viewer({ store, overview, grid, still, releaseStill }) {
           title: mode === "view" ? `${tabTitle(t)} · ${tr("watchTabs")}` : tabTitle(t),
           onClick: () => switchTab(t)
         },
-        /* @__PURE__ */ React.createElement(Icon, { n: "globe", size: 14 }),
-        /* @__PURE__ */ React.createElement("span", null, tabTitle(t))
+        /* @__PURE__ */ React2.createElement(Icon, { n: "globe", size: 14 }),
+        /* @__PURE__ */ React2.createElement("span", null, tabTitle(t))
       ),
-      canClose(t) && /* @__PURE__ */ React.createElement(
+      canClose(t) && /* @__PURE__ */ React2.createElement(
         Btn,
         {
           n: "close",
@@ -1499,7 +1812,14 @@ function Viewer({ store, overview, grid, still, releaseStill }) {
           disabled: locked
         }
       )
-    )) : /* @__PURE__ */ React.createElement("span", { className: "es-tab current" }, /* @__PURE__ */ React.createElement(Icon, { n: "globe", size: 14 }), /* @__PURE__ */ React.createElement("span", null, s ? name : "Ego Lite")), control && tab && /* @__PURE__ */ React.createElement(Btn, { n: "plus", label: tr("openTab"), run: newTab, disabled: locked })), /* @__PURE__ */ React.createElement("div", { className: "es-fixes" }, /* @__PURE__ */ React.createElement(SpaceButton, { items: visible(state), label: tr("switchSpaces"), run: showSpaces }), document.fullscreenEnabled && /* @__PURE__ */ React.createElement(
+    )) : /* @__PURE__ */ React2.createElement("span", { className: "es-tab current" }, /* @__PURE__ */ React2.createElement(Icon, { n: "globe", size: 14 }), /* @__PURE__ */ React2.createElement("span", null, s ? name : "Ego Lite")), control && tab && /* @__PURE__ */ React2.createElement(Btn, { n: "plus", label: tr("openTab"), run: newTab, disabled: locked })), /* @__PURE__ */ React2.createElement("div", { className: "es-fixes" }, /* @__PURE__ */ React2.createElement(
+      SpaceButton,
+      {
+        items: mode && status?.source === state.items && status.selected === selected && status.filter === state.filter ? status.items : visible(state),
+        label: tr("switchSpaces"),
+        run: showSpaces
+      }
+    ), (!sidebar2 || sidebar2.fullscreen) && document.fullscreenEnabled && /* @__PURE__ */ React2.createElement(
       Btn,
       {
         n: full ? "reduce" : "expand",
@@ -1507,7 +1827,7 @@ function Viewer({ store, overview, grid, still, releaseStill }) {
         run: toggle
       }
     ))),
-    s && /* @__PURE__ */ React.createElement("div", { className: "es-address" }, /* @__PURE__ */ React.createElement(
+    s && /* @__PURE__ */ React2.createElement("div", { className: "es-address" }, /* @__PURE__ */ React2.createElement(
       Btn,
       {
         n: "prev",
@@ -1515,7 +1835,7 @@ function Viewer({ store, overview, grid, still, releaseStill }) {
         run: () => remoteAct("back"),
         disabled: !control || !tab || locked
       }
-    ), /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React2.createElement(
       Btn,
       {
         n: "next",
@@ -1523,16 +1843,15 @@ function Viewer({ store, overview, grid, still, releaseStill }) {
         run: () => remoteAct("forward"),
         disabled: !control || !tab || locked
       }
-    ), /* @__PURE__ */ React.createElement(
+    ), control && /* @__PURE__ */ React2.createElement(
       Btn,
       {
         n: "reload",
-        label: control ? tr("reload") : mode ? tr("reconnect") : tr("startLive"),
-        spin: busy,
-        disabled: locked || busy || !state.streaming,
-        run: control ? () => remoteAct("reload") : read
+        label: tr("reload"),
+        disabled: locked || busy || !tab,
+        run: () => remoteAct("reload")
       }
-    ), address && control ? /* @__PURE__ */ React.createElement("form", { className: "es-url", onSubmit: go }, /* @__PURE__ */ React.createElement(Icon, { n: "globe", size: 14 }), /* @__PURE__ */ React.createElement(
+    ), address && control ? /* @__PURE__ */ React2.createElement("form", { className: "es-url", onSubmit: go }, /* @__PURE__ */ React2.createElement(Icon, { n: "globe", size: 14 }), /* @__PURE__ */ React2.createElement(
       "input",
       {
         onFocus: (e) => e.target.select(),
@@ -1545,7 +1864,7 @@ function Viewer({ store, overview, grid, still, releaseStill }) {
         maxLength: 2048,
         autoFocus: true
       }
-    ), /* @__PURE__ */ React.createElement(Btn, { n: "close", label: tr("cancelEntry"), run: () => B(null) }), /* @__PURE__ */ React.createElement("button", { "aria-label": tr("go"), disabled: locked }, /* @__PURE__ */ React.createElement(Icon, { n: "arrow" }))) : /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React2.createElement(Btn, { n: "close", label: tr("cancelEntry"), run: () => B(null) }), /* @__PURE__ */ React2.createElement("button", { "aria-label": tr("go"), disabled: locked }, /* @__PURE__ */ React2.createElement(Icon, { n: "arrow" }))) : /* @__PURE__ */ React2.createElement(
       "button",
       {
         type: "button",
@@ -1554,16 +1873,16 @@ function Viewer({ store, overview, grid, still, releaseStill }) {
         disabled: !control || !tab || locked,
         onClick: editAddress
       },
-      /* @__PURE__ */ React.createElement(Icon, { n: f?.host ? "globe" : "tab", size: 14 }),
-      /* @__PURE__ */ React.createElement("span", null, f?.address || f?.host || preview?.address || preview?.host || (control && tab ? tr("enterAddress") : s.delegated ? tr("youControl") : personal ? tr("personalSpace") : busy ? tr("gettingFrame") : tr("waitingPage")))
-    ), f?.image && /* @__PURE__ */ React.createElement(
+      /* @__PURE__ */ React2.createElement(Icon, { n: f?.host ? "globe" : "tab", size: 14 }),
+      /* @__PURE__ */ React2.createElement("span", null, f?.address || f?.host || preview?.address || preview?.host || (control && tab ? tr("enterAddress") : s.delegated ? tr("youControl") : personal ? tr("personalSpace") : busy ? tr("gettingFrame") : tr("waitingPage")))
+    ), f?.image && /* @__PURE__ */ React2.createElement(
       Btn,
       {
         n: zoom ? "reduce" : "zoom",
         label: zoom ? tr("fit") : tr("actualSize"),
         run: () => Z(!zoom)
       }
-    ), mode && /* @__PURE__ */ React.createElement(Btn, { n: "pause", label: tr("stopLive"), run: end }), /* @__PURE__ */ React.createElement(
+    ), mode && /* @__PURE__ */ React2.createElement(Btn, { n: "pause", label: tr("stopLive"), run: end }), /* @__PURE__ */ React2.createElement(
       "button",
       {
         className: "es-avatar",
@@ -1571,15 +1890,15 @@ function Viewer({ store, overview, grid, still, releaseStill }) {
         title: s.profile,
         "aria-label": tr("switchProfile")
       },
-      s.profile?.[0] || tr("avatar")
+      sidebar2 ? /* @__PURE__ */ React2.createElement(sidebar2.Avatar, { profile: state.profiles.find((p) => p.id === s.profileId) || { name: s.profile } }) : s.profile?.[0] || tr("avatar")
     )),
-    /* @__PURE__ */ React.createElement("div", { className: "es-stage", ref: stage }, !s ? /* @__PURE__ */ React.createElement(Empty, null, error || notice ? tr(error || notice) : !state.ready ? tr("loading") : tr("chooseSpace")) : !state.streaming ? /* @__PURE__ */ React.createElement(Empty, null, tr("outdated")) : f?.image || preview?.image ? /* @__PURE__ */ React.createElement(
+    /* @__PURE__ */ React2.createElement("div", { className: "es-stage", ref: stage }, !s ? /* @__PURE__ */ React2.createElement(Empty, null, tr(error || notice || "chooseSpace")) : !state.streaming ? /* @__PURE__ */ React2.createElement(Empty, null, tr("outdated")) : connectingImage ? /* @__PURE__ */ React2.createElement("div", { className: "es-canvas", "aria-busy": "true" }, /* @__PURE__ */ React2.createElement("img", { src: connectingImage, draggable: false, alt: tr("connecting") })) : f?.image || preview?.image ? /* @__PURE__ */ React2.createElement(
       "div",
       {
         className: "es-canvas" + (zoom ? " zoom" : "") + (control ? " controlling" : ""),
         "aria-busy": busy
       },
-      /* @__PURE__ */ React.createElement(
+      /* @__PURE__ */ React2.createElement(
         "img",
         {
           ref: img,
@@ -1601,7 +1920,7 @@ function Viewer({ store, overview, grid, still, releaseStill }) {
           onWheel: scroll
         }
       ),
-      interactive && /* @__PURE__ */ React.createElement(
+      interactive && /* @__PURE__ */ React2.createElement(
         "textarea",
         {
           className: "es-ime",
@@ -1626,29 +1945,29 @@ function Viewer({ store, overview, grid, still, releaseStill }) {
           }
         }
       )
-    ) : preview?.blank && !f ? /* @__PURE__ */ React.createElement(Empty, { icon: "tab" }, tr("newTab")) : mode ? /* @__PURE__ */ React.createElement(
+    ) : preview?.blank && !f ? /* @__PURE__ */ React2.createElement(Empty, { icon: "tab" }, tr("newTab")) : mode ? /* @__PURE__ */ React2.createElement(
       Empty,
       {
         icon: "tab",
-        action: f?.blank && control ? /* @__PURE__ */ React.createElement("button", { className: "es-primary", onClick: editAddress }, tr("enterAddress")) : null
+        action: f?.blank && control ? /* @__PURE__ */ React2.createElement("button", { className: "es-primary", onClick: editAddress }, tr("enterAddress")) : null
       },
       busy ? f?.pending ? tr("waitingFrame") : tr("connecting") : tabs.length ? f?.blank ? tr("newTab") : tr("selectTab") : f?.blank ? control ? tr("openPage") : tr("takeOverTab") : tr("no_page")
-    ) : /* @__PURE__ */ React.createElement(
+    ) : /* @__PURE__ */ React2.createElement(
       Empty,
       {
         icon: "tab",
-        action: /* @__PURE__ */ React.createElement("button", { className: "es-secondary", disabled: locked, onClick: read }, tr("connectLive"))
+        action: /* @__PURE__ */ React2.createElement("button", { className: "es-secondary", disabled: locked, onClick: read }, tr("connectLive"))
       },
       issue ? tr("stopped") : tr("paused")
     )),
-    s && (!personal || error || issue || notice) && /* @__PURE__ */ React.createElement(
+    s && (!personal || error || issue || notice) && /* @__PURE__ */ React2.createElement(
       "footer",
       {
         ref: bar,
         style: positionBar ? { ...positionBar, transform: "none", bottom: "auto" } : void 0
       },
-      (issue || notice || error) && /* @__PURE__ */ React.createElement("small", { role: "status" }, tr(error || issue || notice)),
-      /* @__PURE__ */ React.createElement("div", { className: "es-actions" }, !personal && /* @__PURE__ */ React.createElement(
+      (issue || notice || error) && /* @__PURE__ */ React2.createElement("small", { role: "status" }, tr(error || issue || notice)),
+      /* @__PURE__ */ React2.createElement("div", { className: "es-actions" }, !personal && /* @__PURE__ */ React2.createElement(
         "div",
         {
           className: "es-task",
@@ -1660,9 +1979,9 @@ function Viewer({ store, overview, grid, still, releaseStill }) {
           },
           onDoubleClick: () => moveBar(null)
         },
-        /* @__PURE__ */ React.createElement(Icon, { n: s.agent ? "pointer" : "hand", size: 20 }),
-        /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("strong", null, spaceTitle(s, tr)), /* @__PURE__ */ React.createElement("small", null, handover && !f?.image ? tr("transferring") : mode ? s.agent ? tr("aiControl") : tr("youControl") : s.agent ? tr("paused") : tr("waitingForYou")))
-      ), !personal && /* @__PURE__ */ React.createElement(
+        /* @__PURE__ */ React2.createElement(Icon, { n: s.agent ? "pointer" : "hand", size: 20 }),
+        /* @__PURE__ */ React2.createElement("span", null, /* @__PURE__ */ React2.createElement("strong", null, spaceTitle(s, tr)), /* @__PURE__ */ React2.createElement("small", null, handover && !f?.image ? tr("transferring") : mode ? s.agent ? tr("aiControl") : tr("youControl") : s.agent ? tr("paused") : tr("waitingForYou")))
+      ), !personal && /* @__PURE__ */ React2.createElement(
         "button",
         {
           className: "es-hand",
@@ -1670,36 +1989,45 @@ function Viewer({ store, overview, grid, still, releaseStill }) {
           onClick: transferControl
         },
         s.agent ? tr("takeOver") : tr("returnToAI")
-      ), s.agent && modern && !s.pinned && /* @__PURE__ */ React.createElement("button", { className: "es-terminate", disabled: locked, onClick: () => finishSpace() }, tr("endTask")))
+      ), s.agent && modern && !s.pinned && /* @__PURE__ */ React2.createElement("button", { className: "es-terminate", disabled: locked, onClick: () => finishSpace() }, tr("endTask")))
     )
   );
 }
-var scope = () => JSON.stringify([host.state.connectionId.get(), host.state.profile.get()]);
-function Page({ store }) {
+function Page({ store, notify, sidebar: sidebar2 }) {
+  const tr = React2.useContext(Translation);
   const state = useModel(store), rows = visible(state);
-  const [grid, setGrid] = useState(false);
-  const [snapshot, save] = useState(null);
+  const [grid, setGrid] = useState2(false);
+  const [snapshot, save] = useState2(null);
   const still = !state.error && snapshot?.key === state.selected ? snapshot?.frame : null;
-  const browsing = grid || !state.selected && state.ready && !rows.length;
+  const browsing = grid || !state.selected && state.ready && (!rows.length || !!state.error);
   useEffect(() => {
     store.overview(browsing);
   }, [browsing, store]);
-  const last = useRef(false), motion = useRef(null), origin = useRef(null);
+  const last = useRef2(false), motion = useRef2(null), origin = useRef2(null);
   useEffect(() => {
-    const clear = () => {
-      if (document.hidden) save(null);
+    const forget = () => {
+      save(null);
+      store.suspend();
     };
+    const clear = () => {
+      if (document.hidden) forget();
+    };
+    const online = () => {
+      if (!document.hidden && root.current?.getClientRects().length) store.sync();
+    };
+    window.addEventListener("online", online);
     const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) save(null);
+      if (!entry.isIntersecting) forget();
     });
     observer.observe(root.current);
     document.addEventListener("visibilitychange", clear);
     return () => {
       observer.disconnect();
       document.removeEventListener("visibilitychange", clear);
+      window.removeEventListener("online", online);
     };
   }, []);
-  React.useLayoutEffect(() => {
+  React2.useLayoutEffect(() => {
     const page = root.current, view = page.querySelector(".es-view");
     if (last.current === browsing) return;
     last.current = browsing;
@@ -1711,8 +2039,10 @@ function Page({ store }) {
     if (browsing && card) card.scrollIntoView({ block: "nearest", behavior: "instant" });
     const box = browsing ? card?.getBoundingClientRect() : origin.current;
     const full = view.getBoundingClientRect();
-    if (!box || !full.width || !box.width || matchMedia("(prefers-reduced-motion: reduce)").matches || !view.animate)
+    if (!box || !full.width || !box.width || matchMedia("(prefers-reduced-motion: reduce)").matches || !view.animate) {
+      if (browsing) save(null);
       return;
+    }
     const small = `translate(${box.left - full.left}px,${box.top - full.top}px) scale(${box.width / full.width},${box.height / full.height})`;
     const start = from || (browsing ? "none" : small), end = browsing ? small : "none";
     const animation = view.animate(
@@ -1724,18 +2054,19 @@ function Page({ store }) {
     );
     motion.current = animation;
     animation.onfinish = () => {
-      if (motion.current === animation) motion.current = null;
+      if (motion.current !== animation) return;
+      motion.current = null;
+      if (browsing) save(null);
     };
   }, [browsing]);
-  const root = useRef(null);
-  const show = (frame, refresh = true) => {
+  const root = useRef2(null);
+  const show = (frame) => {
     save(frame ? { key: state.selected, frame } : null);
     setGrid(true);
-    if (refresh) store.refresh();
   };
   function open(s) {
     origin.current = root.current.querySelector(`[data-space="${s.key}"] .es-shot`)?.getBoundingClientRect();
-    if (s.key !== state.selected) save(null);
+    save(null);
     store.select(s);
     setGrid(false);
   }
@@ -1752,19 +2083,21 @@ function Page({ store }) {
       }
     } else save(null);
   }, [state.selected, state.error]);
+  const restored = useRef2(false);
   useEffect(() => {
-    if (!grid && !state.selected && rows.length && !state.error && !state.sending) {
-      let recent;
+    if (grid || !state.ready || state.sending || state.error) return;
+    if (!restored.current && !state.selected) {
       try {
-        recent = sessionStorage.getItem(store.selectionKey);
+        store.restore(sessionStorage.getItem(store.selectionKey));
       } catch {
       }
-      store.select(rows.find((s) => s.key === recent) || rows.find((s) => s.personal) || rows[0]);
     }
-  }, [grid, state.selected, state.items, state.filter, state.error, state.sending]);
+    restored.current = true;
+    if (!store.get().selected) setGrid(true);
+  }, [grid, state.ready, state.selected, state.error, state.sending, store]);
   useEffect(() => {
     function shortcut(e) {
-      if (!root.current?.getClientRects().length || e.defaultPrevented || e.isComposing || state.sending)
+      if (!state.ready || !root.current?.getClientRects().length || e.defaultPrevented || e.isComposing || state.sending)
         return;
       if (e.altKey && e.code === "KeyS") {
         e.preventDefault();
@@ -1776,9 +2109,15 @@ function Page({ store }) {
     }
     window.addEventListener("keydown", shortcut);
     return () => window.removeEventListener("keydown", shortcut);
-  }, [grid, state.selected, state.items, state.filter, state.sending]);
-  return /* @__PURE__ */ React.createElement("div", { className: "es-page" + (browsing ? " es-browsing" : ""), ref: root }, browsing && /* @__PURE__ */ React.createElement(Overview, { store, open, dismiss, still }), /* @__PURE__ */ React.createElement(Viewer, { store, overview: show, grid: browsing, still, releaseStill: save }));
+  }, [grid, state.ready, state.selected, state.items, state.filter, state.sending]);
+  return /* @__PURE__ */ React2.createElement("div", { className: "es-page" + (browsing ? " es-browsing" : ""), ref: root }, browsing && /* @__PURE__ */ React2.createElement(Overview, { sidebar: sidebar2, store, open, dismiss }), state.ready ? /* @__PURE__ */ React2.createElement(Viewer, { sidebar: sidebar2, notify, store, overview: show, grid: browsing, still }) : /* @__PURE__ */ React2.createElement(Empty, null, /* @__PURE__ */ React2.createElement("span", { role: "status" }, tr("loading"))));
 }
+
+// src/plugin.jsx
+var sidebar = { Avatar, ProfilePicker, thumbnail, fullscreen: true };
+var { host, useValue, PALETTE_AREA, SIDEBAR_NAV_AREA, ROUTES_AREA } = sdk;
+var { useEffect: useEffect2, useRef: useRef3, useState: useState3 } = React3;
+var scope = () => JSON.stringify([host.state.connectionId.get(), host.state.profile.get()]);
 var plugin_default = {
   id: PLUGIN_ID,
   name: "Ego Spaces",
@@ -1791,23 +2130,23 @@ var plugin_default = {
     function Bound() {
       const tr = useTranslator();
       const c = useValue(host.state.connectionId), p = useValue(host.state.profile), id = JSON.stringify([c, p]);
-      return /* @__PURE__ */ React.createElement(Translation.Provider, { value: tr }, /* @__PURE__ */ React.createElement("div", { className: "ego-spaces-v2" }, /* @__PURE__ */ React.createElement("style", null, panel_default), c == null ? /* @__PURE__ */ React.createElement(Empty, null, tr("waitingHermes")) : /* @__PURE__ */ React.createElement(Surface, { key: id, id })));
+      return /* @__PURE__ */ React3.createElement(Translation.Provider, { value: tr }, /* @__PURE__ */ React3.createElement("div", { className: "ego-spaces-v2" }, /* @__PURE__ */ React3.createElement("style", null, panel_default + overview_default + hermes_default), c == null ? /* @__PURE__ */ React3.createElement(Empty, null, tr("waitingHermes")) : /* @__PURE__ */ React3.createElement(Surface, { key: id, id })));
     }
     function Surface({ id }) {
-      const [model] = useState(() => {
+      const [model] = useState3(() => {
         return {
           id,
           store: { ...createStore(ctx, () => scope() === id), selectionKey: "ego:last:" + id }
         };
       });
-      const { store } = model, root = useRef(null);
-      useEffect(() => {
+      const { store } = model, root = useRef3(null);
+      useEffect2(() => {
         let shown = false;
         const entry = { store, visible: () => shown };
         views.add(entry);
         const observer = new IntersectionObserver((entries) => {
           shown = entries.some((e) => e.isIntersecting);
-          if (shown && !document.hidden) store.refresh();
+          if (shown && !document.hidden) store.sync();
         });
         observer.observe(root.current);
         return () => {
@@ -1818,7 +2157,7 @@ var plugin_default = {
           });
         };
       }, [store]);
-      return /* @__PURE__ */ React.createElement("div", { className: "es-root", ref: root }, /* @__PURE__ */ React.createElement(Page, { store }));
+      return /* @__PURE__ */ React3.createElement("div", { className: "es-root", ref: root }, /* @__PURE__ */ React3.createElement(Page, { sidebar, store, notify: (event) => host.notify(event) }));
     }
     function show() {
       host.navigate("/ego-spaces");
@@ -1828,7 +2167,7 @@ var plugin_default = {
       timer = setTimeout(() => {
         if (!document.hidden)
           for (const s of new Set([...views].filter((v) => v.visible()).map((v) => v.store)))
-            s.refresh();
+            s.sync();
       }, 400);
     }
     ctx.register({
@@ -1836,7 +2175,7 @@ var plugin_default = {
       area: ROUTES_AREA,
       title: "Ego Spaces",
       data: { path: "/ego-spaces" },
-      render: () => /* @__PURE__ */ React.createElement(Bound, null)
+      render: () => /* @__PURE__ */ React3.createElement(Bound, null)
     });
     ctx.register({
       id: "ego-spaces:nav",

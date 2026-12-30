@@ -1,7 +1,7 @@
-// Only one visible viewer may borrow a Space. Serialize handback before the next claim.
-let releasing = Promise.resolve()
-export const waitForRelease = () => releasing
-export function connectLive(ctx, valid, space, mode, update, fail, listing = 0, viewport) {
+// Keep one viewer per Space. Another Space may already be visible in a different panel.
+const owners = new Map(), releases = new Map()
+export const waitForRelease = () => Promise.all([...releases.values()])
+export function connectLive(ctx, valid, space, mode, update, fail, listing = 0, viewport, signal) {
   const requested = performance.now()
   let sent,
     opened,
@@ -11,6 +11,7 @@ export function connectLive(ctx, valid, space, mode, update, fail, listing = 0, 
     session,
     dispose,
     fallback,
+    cancelRetry,
     timer,
     ack = 0,
     lastPush = 0,
@@ -26,25 +27,34 @@ export function connectLive(ctx, valid, space, mode, update, fail, listing = 0, 
   function close() {
     if (stopPromise) return stopPromise
     ended = true
+    signal?.removeEventListener('abort', close)
     clearInterval(timer)
     clearTimeout(fallback)
+    cancelRetry?.()
     dispose?.()
     stopPromise = opening.then(async () => {
       if (!session) return {}
-      if (!valid()) return { fault: 'return_unknown' }
-      try {
-        return await post('stop')
-      } catch {
-        return { fault: 'return_unknown' }
+      if (valid()) {
+        try {
+          const result = await post('stop')
+          if (result?.ended === true && result.returned === true) return { ended: true, returned: true }
+        } catch {}
       }
+      return { fault: mode === 'control' ? 'return_unknown' : 'api' }
     })
-    releasing = stopPromise
+    if (owners.get(space.key) === close) {
+      owners.delete(space.key)
+      releases.set(space.key, stopPromise)
+      stopPromise.then(() => {
+        if (releases.get(space.key) === stopPromise) releases.delete(space.key)
+      })
+    }
     return stopPromise
   }
   function lost(fault) {
     if (active()) {
       close()
-      fail(fault || 'api')
+      fail(mode === 'view' && fault === 'return_unknown' ? 'api' : fault || 'api')
     }
   }
   function receive(msg) {
@@ -83,17 +93,32 @@ export function connectLive(ctx, valid, space, mode, update, fail, listing = 0, 
       keeping = false
     }
   }
-  const opening = releasing.then(async () => {
+  const opening = Promise.resolve().then(async () => {
+    if (!active()) return
+    if (owners.has(space.key)) return lost('busy')
+    owners.set(space.key, close)
+    await releases.get(space.key)
     if (!active()) return
     try {
       sent = performance.now()
-      const result = await post('start', {
-        id: space.id,
-        key: space.key,
-        confirmed: true,
-        mode,
-        viewport,
-      })
+      const request = { id: space.id, key: space.key, confirmed: true, mode, viewport }
+      let result = await post('start', request)
+      // Allow a previous viewer's 12s lease to expire without taking it over.
+      for (let retry = 0; retry < 10 && active(); retry++) {
+        if (
+          result?.fault !== 'busy' || 'session' in result || 'ended' in result || 'returned' in result
+        ) break
+        await new Promise((resolve) => {
+          const timer = setTimeout(resolve, Math.min(150 * 2 ** retry, 2000))
+          cancelRetry = () => {
+            clearTimeout(timer)
+            resolve()
+          }
+        })
+        cancelRetry = null
+        if (!active()) return
+        result = await post('start', request)
+      }
       if (!result?.session) return lost(result?.fault)
       opened = performance.now()
       session = result.session
@@ -116,6 +141,8 @@ export function connectLive(ctx, valid, space, mode, update, fail, listing = 0, 
       lost('api')
     }
   })
+  if (signal?.aborted) close()
+  else signal?.addEventListener('abort', close)
   // Keep keys and clicks in order even when the transport is slow.
   const inputs = []
   let flushing = false
