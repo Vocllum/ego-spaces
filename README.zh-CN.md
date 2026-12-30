@@ -21,6 +21,10 @@
 
 不用来回切窗口，在对话旁边就能跟着看 Agent 在 **Ego Lite** 里浏览网页。遇到需要人工确认、登录或手动点击的步骤，直接接管当前标签页，处理完再点交还，Agent 会从你停下的页面状态接着往下跑。
 
+https://github.com/user-attachments/assets/d0fad04d-08d8-4585-9046-375aded1ad8c
+
+<sub><b>24 秒实录演示（DeepSeek Harness Web）</b>—— 右侧栏实时观看、多空间总览（<code>Alt+S</code>）、一键接管与交还 Agent。</sub>
+
 <table>
   <tr>
     <td width="50%">
@@ -112,4 +116,6 @@ hermes plugins enable ego-spaces --no-allow-tool-override
 
 <div align="center">
   <a href="LICENSE">Apache 2.0 许可证</a> · <a href="NOTICE">商标说明</a>
+  <br />
+  <sub>演示视频配乐：“Bossa Antigua” by Kevin MacLeod (<a href="https://incompetech.com/music/royalty-free/index.html?Search=Search&amp;isrc=USUAN1700069">incompetech.com</a>)，基于 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 许可使用。</sub>
 </div>

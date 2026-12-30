@@ -21,6 +21,10 @@ English · [简体中文](README.zh-CN.md) · [Releases](https://github.com/Vocl
 
 Follow an agent’s work in **Ego Lite** without leaving your workspace. When a page needs your input (login, review, or a manual click), take over the exact same tab, finish that step, and hand it back — the agent continues right where you left off.
 
+https://github.com/user-attachments/assets/d0fad04d-08d8-4585-9046-375aded1ad8c
+
+<sub><b>24s Demo (DeepSeek Harness Web)</b> — Live sidebar watch, multi-space overview (<code>Alt+S</code>), one-click takeover, and handback to the agent.</sub>
+
 <table>
   <tr>
     <td width="50%">
@@ -112,4 +116,6 @@ To build both adapters from the shared core together, download the [source works
 
 <div align="center">
   <a href="LICENSE">Apache 2.0 License</a> · <a href="NOTICE">Trademark Notice</a>
+  <br />
+  <sub>Demo music: “Bossa Antigua” by Kevin MacLeod (<a href="https://incompetech.com/music/royalty-free/index.html?Search=Search&amp;isrc=USUAN1700069">incompetech.com</a>), licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</sub>
 </div>
